@@ -80,7 +80,7 @@ function kiyasSayfasi(c, e) {
 
   const kart = (y, ad) => {
     const kaz = y === k && !berabere;
-    const g = y.gorsel ? `<img src="/img/yemek/k/${y.slug}.webp" alt="${esc(y.ad)}" width="400" height="300" loading="lazy" decoding="async">` : '<span class="bos"></span>';
+    const g = y.gorsel ? `<img src="/img/yemek/o/${y.slug}.webp" srcset="/img/yemek/o/${y.slug}.webp 600w, /img/yemek/${y.slug}.webp 1200w" sizes="(max-width:640px) 46vw, 360px" alt="${esc(y.ad)}" width="600" height="450" loading="lazy" decoding="async">` : '<span class="bos"></span>';
     return `<a href="/yemek/${y.slug}"${kaz ? ' class="kazanan"' : ''}>${kaz ? '<span class="rozet">DAHA TOK TUTAR</span>' : ''}${g}<div class="ic"><b>${esc(y.ad)}</b><span><span class="lgk" style="background:${LIG_RENK[y.lig]}">${y.lig}</span>porsiyon ~${saatYaz(y.saat)} sa · ${y.kcal} kcal</span></div></a>`;
   };
   const iyi = (x, y, yuksekIyi) => (x === y ? ['', ''] : (x > y) === yuksekIyi ? [' class="iyi"', ''] : ['', ' class="iyi"']);

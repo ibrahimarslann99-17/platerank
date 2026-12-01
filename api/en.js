@@ -347,7 +347,7 @@ function ciftSayfasi(c, e, listede) {
     ? `<p><b>Swap tip:</b> choosing ${esc(k.ad)} over ${esc(z.ad)} saves ${z.kcal - k.kcal} kcal${k.saat >= z.saat ? ' and keeps you full at least as long.' : `, for about ${saatEk(z.saat - k.saat)} less fullness per serving.`}</p>` : '';
 
   const kart = (y) => {
-    const g = y.gorsel ? `<img src="/img/yemek/k/${y.trSlug}.webp" alt="${esc(y.ad)}" width="400" height="300" loading="lazy" decoding="async">` : '<span class="bos"></span>';
+    const g = y.gorsel ? `<img src="/img/yemek/o/${y.trSlug}.webp" srcset="/img/yemek/o/${y.trSlug}.webp 600w, /img/yemek/${y.trSlug}.webp 1200w" sizes="(max-width:640px) 46vw, 360px" alt="${esc(y.ad)}" width="600" height="450" loading="lazy" decoding="async">` : '<span class="bos"></span>';
     return `<a href="/en/food/${y.slug}"${y === k && !berabere ? ' class="kazanan"' : ''}>${y === k && !berabere ? '<span class="rozet">MORE FILLING</span>' : ''}${g}<div class="ic"><b>${esc(y.tam)}</b><span><span class="lgk" style="background:${LIG_RENK[y.lig]}">${y.lig}</span>~${saatEk(y.saat)} per serving · ${y.kcal} kcal</span></div></a>`;
   };
   const iyi = (x, y, yuksekIyi) => (x === y ? ['', ''] : (x > y) === yuksekIyi ? [' class="iyi"', ''] : ['', ' class="iyi"']);

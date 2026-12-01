@@ -1476,7 +1476,7 @@ function takasHtml(f, baslik, etiket){
   const k = takasBul(f); if(!k) return '';
   const ana = k.dis || k.ic, yan = k.dis && k.ic ? k.ic : null;
   const mt = id => CUISINES.find(c=>c.id===id) || {ic:'🍽️', name:''};
-  const gor = x => { const sl = slugla(x.ad); return GORSEL.has(sl) ? '<img src="/img/yemek/k/'+sl+'.webp" alt="" loading="lazy" decoding="async">' : '<span class="tk-bos"></span>'; };
+  const gor = x => { const sl = slugla(x.ad); return GORSEL.has(sl) ? '<img src="/img/yemek/o/'+sl+'.webp" srcset="/img/yemek/o/'+sl+'.webp 600w, /img/yemek/'+sl+'.webp 1200w" sizes="(max-width:640px) 45vw, 260px" alt="" width="600" height="450" loading="lazy" decoding="async">' : '<span class="tk-bos"></span>'; };
   const kart = (x, t, ust, iyi) => '<div class="tk-kart'+(iyi?' iyi':'')+'"><div class="tk-ust">'+mt(x.mutfak).ic+' '+ust+'</div>'+gor(x)+'<b>'+esc(x.ad)+'</b><div class="tk-h">'+saatStr(t)+' <small>sa</small></div><div class="tk-m">'+x.kcal+' kcal · '+x.protein+' g protein</div></div>';
   const fark = ana.t - k.tf, kf = k.f.kcal - ana.g.kcal;
   let h = '<div class="takas"><div class="tk-bas">'+(baslik || 'Aynı protein, daha uzun tokluk')+'</div>';
