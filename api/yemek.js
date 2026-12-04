@@ -44,7 +44,10 @@ function elYaz(y) {
 function adParcala(ad) {
   const i = ad.indexOf(' (');
   if (i < 0) return { kok: ad, porsiyon: '' };
-  return { kok: ad.slice(0, i), porsiyon: ad.slice(i + 2).replace(/\)\s*$/, '') };
+  // Porsiyon: sondaki parantez (iç içe bir parantez olabilir). "Mercimek (pişmiş) (1 su bardağı)" → "1 su bardağı";
+  // eskiden ilk parantezden kesildiği için "pişmiş) (1 su bardağı" çıkıyordu. Kök (başlıklarda kullanılan) değişmedi.
+  const son = ad.match(/\s\(((?:[^()]|\([^()]*\))*)\)\s*$/);
+  return { kok: ad.slice(0, i), porsiyon: son ? son[1] : ad.slice(i + 2).replace(/\)\s*$/, '') };
 }
 
 function hukum(y) {
