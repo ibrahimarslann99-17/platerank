@@ -171,6 +171,22 @@ async function cokPisenler(dil) {
   } catch (e) { console.error('cokPisenler', e); return o ? o.liste : []; }
 }
 
+// Plandaki yemeklerin el olculeri: { yemek_id: [el_tur, el_miktar] }. Kayitli eski planlar da boylece el olcusu gosterir.
+// Istemci (tokplan.js) porsiyon carpani ve kullanicinin boyuyla carpar. Okunamazsa bos doner, plan eski haliyle gorunur.
+async function planEller(gunler) {
+  const ids = new Set();
+  for (const g of gunler) for (const o of g.ogunler) for (const s of [o.secim, ...(o.alternatifler || [])]) {
+    if (s) for (const p of s.parcalar) if (UUID.test(p.id)) ids.add(p.id);
+  }
+  const hepsi = [...ids];
+  const gruplar = [];
+  for (let i = 0; i < hepsi.length; i += 60) gruplar.push(hepsi.slice(i, i + 60));
+  const yanitlar = await Promise.all(gruplar.map((g) => sorgu(`yemekler?select=id,el_tur,el_miktar&id=in.(${g.join(',')})`)));
+  const sonuc = {};
+  for (const satirlar of yanitlar) for (const y of satirlar || []) if (y.el_tur) sonuc[y.id] = [y.el_tur, y.el_miktar || 1];
+  return sonuc;
+}
+
 // Plandaki (secili ve alternatif) yemeklerin tarifleri: { yemek_id: { sure, kisi, porsiyon, malzemeler, adimlar } }
 async function planTarifleri(gunler, dil) {
   const ids = new Set();
@@ -371,8 +387,10 @@ module.exports = async function handler(req, res) {
 
       const hafta = await haftalikPlan(plan);
       let tarifler = {};
-      try { tarifler = await planTarifleri(hafta.gunler, plan.dil === 'en' ? 'en' : 'tr'); } catch (e) { console.error('tarifler', e); }
-      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, ...(anahtar ? { anahtar } : {}) });
+      let el = {};
+      try { [tarifler, el] = await Promise.all([planTarifleri(hafta.gunler, plan.dil === 'en' ? 'en' : 'tr'), planEller(hafta.gunler).catch((e) => { console.error('el', e); return {}; })]); } catch (e) { console.error('tarifler', e); }
+      const boy = Number((plan.girdi || {}).boy) || null;
+      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, el, ...(boy ? { boy } : {}), ...(anahtar ? { anahtar } : {}) });
     }
 
     res.setHeader('Allow', 'GET, POST');

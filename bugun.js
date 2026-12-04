@@ -260,9 +260,11 @@
     }
     return '<div class="card bg-soru"><p>' + esc(soru) + '</p><div class="bg-satir"><button class="btn" data-bgcevap="evet">' + T.evet + '</button><button class="btn ikincil" data-bgcevap="oncesor">' + T.once + '</button><button class="link-btn" data-bgcevap="degil">' + T.degil + '</button></div></div>';
   }
+  // El ölçüsü (el.js): porsiyon çarpanıyla birlikte, kişinin boyuna göre. el.js yoksa boş döner.
+  function elOn(f, p){ var m = typeof window.elMetin === 'function' ? window.elMetin(f, p) : ''; return m ? '<b class="bg-el">' + esc(m) + '</b> · ' : ''; }
   function kalemHtml(x){
     var f = yemek(x.yemek_id); if(!f) return '';
-    return '<div class="bg-kalem"><span class="bg-ad">' + esc(f.ad) + '<small>' + Math.round(f.kcal * x.porsiyon) + ' kcal' + (f.protein != null ? ' · ' + Math.round(f.protein * x.porsiyon) + ' ' + T.protein : '') + '</small></span>' +
+    return '<div class="bg-kalem"><span class="bg-ad">' + esc(f.ad) + '<small>' + elOn(f, x.porsiyon) + Math.round(f.kcal * x.porsiyon) + ' kcal' + (f.protein != null ? ' · ' + Math.round(f.protein * x.porsiyon) + ' ' + T.protein : '') + '</small></span>' +
       '<span class="bo-adim bg-adim"><button data-bgeksi="' + x.id + '" aria-label="−">−</button><b>' + sayi(x.porsiyon) + '</b><button data-bgarti="' + x.id + '" aria-label="+">+</button></span><button class="bg-sil" data-bgsil="' + x.id + '" aria-label="' + T.sil + '">×</button></div>';
   }
   function ogunHtml(o){
@@ -289,7 +291,7 @@
     var sira = function(f){ var n = trNorm(f.ad), i = n.indexOf(s); return i < 0 ? -1 : (i === 0 ? 0 : (/[^a-z0-9]/.test(n.charAt(i-1)) ? 1 : 2)); };
     var bul = TUM.filter(function(f){ return sira(f) >= 0; })
       .sort(function(a, b){ return sira(a) - sira(b) || trNorm(a.ad).length - trNorm(b.ad).length; }).slice(0, 8);
-    return '<div class="m-sonuc bg-sonuc">' + bul.map(function(f){ return '<button class="m-sn" data-bgekle="' + f.id + '"><span class="ad">' + esc(f.ad) + '<small>' + f.kcal + ' kcal</small></span><span class="lg" style="color:var(--teal)">+</span></button>'; }).join('') + '</div>';
+    return '<div class="m-sonuc bg-sonuc">' + bul.map(function(f){ return '<button class="m-sn" data-bgekle="' + f.id + '"><span class="ad">' + esc(f.ad) + '<small>' + elOn(f, 1) + f.kcal + ' kcal</small></span><span class="lg" style="color:var(--teal)">+</span></button>'; }).join('') + '</div>';
   }
   function gecmisHtml(){
     if(!currentUser){
@@ -478,7 +480,7 @@
     if(!TUM){ tumYemekYukle(); return ''; }
     var sira = function(f){ var n = trNorm(f.ad), i = n.indexOf(s); return i < 0 ? -1 : (i === 0 ? 0 : (/[^a-z0-9]/.test(n.charAt(i-1)) ? 1 : 2)); };
     var bul = TUM.filter(function(f){ return sira(f) >= 0; }).sort(function(a, b){ return sira(a) - sira(b) || trNorm(a.ad).length - trNorm(b.ad).length; }).slice(0, 6);
-    return bul.map(function(f){ return '<button class="m-sn" data-boekle="' + f.id + '"><span class="ad">' + esc(f.ad) + '<small>' + f.kcal + ' kcal</small></span><span class="lg" style="color:var(--teal)">+</span></button>'; }).join('');
+    return bul.map(function(f){ return '<button class="m-sn" data-boekle="' + f.id + '"><span class="ad">' + esc(f.ad) + '<small>' + elOn(f, 1) + f.kcal + ' kcal</small></span><span class="lg" style="color:var(--teal)">+</span></button>'; }).join('');
   }
 
   window.bgOgunFormHtml = function(){

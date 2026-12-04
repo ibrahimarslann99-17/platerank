@@ -394,6 +394,24 @@
     var k = KESIR[p.kat] || String(p.kat);
     return p.porsiyon ? k + ' × ' + p.porsiyon : k + ' servings';
   }
+  // El olcusu: sunucu P.el ile her yemegin 1 porsiyonunu verir ([el_tur, el_miktar], 175 cm'lik el).
+  // Avuc ici, yumruk, basparmak ve avuc kullanicinin boyuna gore olceklenir. Tartiya, grama gerek kalmaz.
+  // Metinler iki dilde burada; ceviri tablosuna (api/_tokplan_tr.js) satir gerekmez.
+  var EL_AD = {
+    avuc_ici: ['avuç içi', 'palm', 'palms'], yumruk: ['yumruk', 'fist', 'fists'], basparmak: ['başparmak', 'thumb', 'thumbs'], avuc: ['avuç', 'handful', 'handfuls'],
+    bardak: ['su bardağı', 'glass', 'glasses'], fincan: ['fincan', 'cup', 'cups'], kase: ['kase', 'bowl', 'bowls'], tabak: ['tabak', 'plate', 'plates'],
+    adet: ['adet', 'piece', 'pieces'], dilim: ['dilim', 'slice', 'slices'], kasik: ['yemek kaşığı', 'tbsp', 'tbsp'], yumurta: ['yumurta', 'egg', 'eggs'], paket: ['paket', 'pack', 'packs']
+  };
+  var EL_ELDEN = { avuc_ici: 1, yumruk: 1, basparmak: 1, avuc: 1 };
+  function elYaz(p) {
+    var e = P && P.el && P.el[p.id]; if (!e || !EL_AD[e[0]] || p.adet) return '';
+    var m = e[1] * (p.kat || 1), b = P.boy;
+    if (EL_ELDEN[e[0]] && b >= 120 && b <= 230) m *= Math.max(0.75, Math.min(1.35, Math.pow(175 / b, 2)));
+    m = Math.max(0.5, Math.round(m * 2) / 2);
+    var tam = Math.floor(m), sayi = (tam ? String(tam) : '') + (m - tam >= 0.5 ? '½' : '');
+    var a = EL_AD[e[0]];
+    return sayi + ' ' + (D.dil === 'tr' ? a[0] : (m > 1 ? a[2] : a[1]));
+  }
   // 2.25 -> "2¼": haftalik toplam porsiyon
   function ceyrek(x) {
     var tam = Math.floor(x + 1e-9), k = Math.round((x - tam) * 4);
@@ -431,7 +449,7 @@
   function parcaCiz(p, anahtar) {
     var img = p.gorsel ? '<img src="/img/yemek/k/' + esc(p.slug) + '.webp" alt="" width="56" height="42" loading="lazy">' : '<span class="bos"></span>';
     var t = P.tarifler ? P.tarifler[p.id] : null, acik = !!(t && acikTarif[anahtar]);
-    return '<div class="tp-parca">' + img + '<div class="ad">' + esc(p.ad) + '<small>' + esc(porsiyon(p)) + ' · ' + p.kcal + ' kcal · ' + p.protein + ' g protein</small>' +
+    return '<div class="tp-parca">' + img + '<div class="ad">' + esc(p.ad) + '<small>' + esc(elYaz(p) || porsiyon(p)) + ' · ' + p.kcal + ' kcal · ' + p.protein + ' g protein</small>' +
       (t ? '<button type="button" class="tp-tarif-ac" data-tarif="' + anahtar + '" aria-expanded="' + acik + '">' + (acik ? M.tarifKapat : M.tarifAc) + '</button>' : '') + '</div></div>' +
       (acik ? tarifCiz(t) : '');
   }

@@ -32,6 +32,15 @@ function gectigiListeler(y, d) {
   return LISTELER.filter((t) => listeKalemleri(t, d).includes(y)).slice(0, 4);
 }
 
+// El ölçüsü (veritabanında el_tur + el_miktar; ortalama bir el, 175 cm). Sitede kişinin boyuna göre ayarlanır, burada sabit.
+const EL_BIRIM = { avuc_ici: 'avuç içi', yumruk: 'yumruk', basparmak: 'başparmak', avuc: 'avuç', bardak: 'su bardağı', fincan: 'fincan', kase: 'kase', tabak: 'tabak', adet: 'adet', dilim: 'dilim', kasik: 'yemek kaşığı', yumurta: 'yumurta', paket: 'paket' };
+const EL_ELDEN = new Set(['avuc_ici', 'yumruk', 'basparmak', 'avuc']);
+function elYaz(y) {
+  if (!y.el_tur || !EL_BIRIM[y.el_tur] || !EL_ELDEN.has(y.el_tur)) return '';
+  const m = Math.max(0.5, Math.round((y.el_miktar || 1) * 2) / 2), tam = Math.floor(m);
+  return (tam ? String(tam) : '') + (m - tam >= 0.5 ? '½' : '') + ' ' + EL_BIRIM[y.el_tur];
+}
+
 function adParcala(ad) {
   const i = ad.indexOf(' (');
   if (i < 0) return { kok: ad, porsiyon: '' };
@@ -137,7 +146,7 @@ function yemekSayfasi(y, d, t) {
 <nav class="yol"><a href="/">PlateRank</a> › <a href="/yemek">Yemekler</a> › <a href="/yemek#${m.id}">${esc(m.ad)}</a></nav>
 ${y.gorsel ? `<figure class="foto"><img src="${y.gorsel}" alt="${esc(y.ad)}" width="1200" height="900" fetchpriority="high"><figcaption>Temsilî görsel</figcaption></figure>` : ''}
 <h1>${saatli ? `${esc(kok)} kaç saat tok tutar?` : esc(y.ad)}</h1>
-<p class="alt">${m.ic} ${esc(m.ad)} mutfağı · ${porsiyon ? `porsiyon: ${esc(porsiyon)}` : 'tipik 1 porsiyon'}, ${y.kcal} kcal. ${saatli ? 'Kalori ve tok tutma süresi bu porsiyon içindir' : 'Kalori bu porsiyon içindir'}, 100 gram değil.</p>
+<p class="alt">${m.ic} ${esc(m.ad)} mutfağı · ${porsiyon ? `porsiyon: ${esc(porsiyon)}` : 'tipik 1 porsiyon'}${elYaz(y) ? `, elle ölçersen ${elYaz(y)}` : ''}, ${y.kcal} kcal. ${saatli ? 'Kalori ve tok tutma süresi bu porsiyon içindir' : 'Kalori bu porsiyon içindir'}, 100 gram değil.</p>
 ${saatli ? `<div class="tokcevap"><div class="ts"><small>yaklaşık</small><b>${S}</b><span>saat</span></div><p>${esc(sc)}</p></div>${surgu(y.saat, LIG_RENK[y.lig])}` : siviKutu(y, d)}
 
 <div class="kart">

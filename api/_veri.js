@@ -89,7 +89,7 @@ function esc(s) {
 }
 
 async function supabaseCek() {
-  const kolonlar = 'id,ad,mutfak,kcal,doyuruculuk,protein,lif,yag,seker,tur,kaynak,sadece_malzeme,created_at,updated_at';
+  const kolonlar = 'id,ad,mutfak,kcal,doyuruculuk,protein,lif,yag,seker,tur,kaynak,sadece_malzeme,el_tur,el_miktar,created_at,updated_at';
   const sonuc = [];
   for (let bas = 0; bas < 20000; bas += 1000) {
     const r = await fetch(

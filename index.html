@@ -1449,7 +1449,7 @@ const takasOnbellek = new Map();
 const TAKAS_ULKE = new Set(['tr','it','jp','mx','cn','us','kr','th','in','me']);
 function tumYemekYukle(){
   if(TUM || tumYukleniyor) return;
-  tumYukleniyor = tumunuCek(()=>sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme').eq('yayinda', true).order('id'))
+  tumYukleniyor = tumunuCek(()=>sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar').eq('yayinda', true).order('id'))
     .then(({data})=>{ if(data){ TUM = data; takasOnbellek.clear(); render(); } else tumYukleniyor = null; })
     .catch(()=>{ tumYukleniyor = null; });
 }
@@ -1577,7 +1577,7 @@ let favFoodsCache = [];
 async function loadFavs(){
   const ids = [...myFavs()];
   if(!ids.length){ favFoodsCache = []; return; }
-  const {data} = await sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,kaynak').in('id', ids);
+  const {data} = await sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar,kaynak').in('id', ids);
   favFoodsCache = data || [];
 }
 // menü (sıra korunur, favoriler gibi ayrı bir kavram)
@@ -1602,7 +1602,7 @@ let menuFoodsCache = [];
 async function loadMenu(){
   const ids = myMenu();
   if(!ids.length){ menuFoodsCache = []; return; }
-  const {data} = await sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,kaynak').in('id', ids);
+  const {data} = await sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar,kaynak').in('id', ids);
   const byId = new Map((data||[]).map(f=>[f.id,f]));
   menuFoodsCache = ids.map(id=>byId.get(id)).filter(Boolean); // eklenme sırası korunur
 }
@@ -1666,7 +1666,7 @@ async function tumunuCek(sorgu){
 async function loadCuisine(cid, force){
   if(foodCache[cid] && !force) return;
   const sorgu = ()=>{
-    let qy = sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,kaynak');
+    let qy = sb.from('yemekler').select('id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar,kaynak');
     if(cid !== 'hepsi') qy = qy.eq('mutfak', cid);
     return qy.order('doyuruculuk',{ascending:false}).order('id',{ascending:true});
   };
@@ -1726,7 +1726,7 @@ async function aramaYap(){
   const n = trNorm(s);
   let bulunan = hepsi.filter(f=> trNorm(f.ad).includes(n));
   if(bulunan.length < 3){
-    const {data} = await sb.from("yemekler").select("id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,kaynak").ilike("ad","%"+s+"%").limit(40);
+    const {data} = await sb.from("yemekler").select("id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar,kaynak").ilike("ad","%"+s+"%").limit(40);
     const gorulen = new Set(bulunan.map(f=>f.id));
     (data||[]).forEach(f=>{ if(!gorulen.has(f.id)) bulunan.push(f); });
   }
@@ -1928,6 +1928,7 @@ function heroHtml(){
     <div class="hero-stat">
       <span>${ic('<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .5 2 1.5 3 2.5 3 0-3-1-5 0-8z"/>')}${f.kcal} kcal</span>
       ${f.protein!=null?`<span>${ic('<path d="M6.5 6.5 17.5 17.5"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>')}${f.protein} g protein</span>`:''}
+      ${typeof elCip==='function'?elCip(f):''}
     </div>
     ${ayniKaloriSuresi(f)!=null?`<div class="hero-tok">${tsureHtml(ayniKaloriSuresi(f))}<div class="ht-alt">aynı 300 kaloride tok tutma süresi · porsiyonu (${f.kcal} kcal) ~${saatStr(t)} sa</div></div>`:''}
     ${kisiselHeroSatir(f)}
@@ -2039,7 +2040,7 @@ function arowHtml(f,i,max,favs,menuSet){
         <button class="menubtn ${inMenu?'on':''}" data-menu="${f.id}" title="Bugüne ekle" aria-label="Bugüne ekle">+</button>
       </div>
       ${tsureHtml(acikmaSuresi(f), 'porsiyon')}${saatsizRozet(f)}
-      <div class="detay">${ust}${saatsizDetay(f)}${lig} ligi: ${TIER_INFO[lig]}<br>doyuruculuk skoru ${f.doyuruculuk}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+'</span>'):''}${sayfaLink}</div>
+      <div class="detay">${typeof elSatir==='function'?elSatir(f):''}${ust}${saatsizDetay(f)}${lig} ligi: ${TIER_INFO[lig]}<br>doyuruculuk skoru ${f.doyuruculuk}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+'</span>'):''}${sayfaLink}</div>
     </div>`;
 }
 
@@ -2146,7 +2147,7 @@ function renderMenu(){
 // Kullanıcı durumu (seçili yemek, saat, rozet, arama) JS'te tutulur;
 // arkadan gelen render bunları DOM'dan okumaz, ezmez.
 // =========================================================
-const YEMEK_ALAN = 'id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,kaynak';
+const YEMEK_ALAN = 'id,mutfak,ad,kcal,doyuruculuk,protein,lif,yag,seker,tur,sadece_malzeme,el_tur,el_miktar,kaynak';
 const SAAT_ADIM = [30,60,90,120,180,240,300,360];
 const SAAT_AD = ['30 dk','1 sa','1,5 sa','2 sa','3 sa','4 sa','5 sa','6+ sa'];
 const K_ESIK = 20;        // k hesaplanmadan önce sitede birikmesi gereken saatli oy
@@ -3867,6 +3868,7 @@ function evTuslariCiz(){
     + tus('meclis', EVM.meclisB, EVM.meclisA)
     + '<a class="evplan" href="'+EVM.planUrl+'" data-tus="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><div><b>'+EVM.planB+'</b><span>'+EVM.planA+'</span></div><span class="ok">→</span></a>'
     + '</div>'
+    + (typeof takilHtml==='function' ? takilHtml() : '')
     + '<button type="button" class="link-btn ev-neden" data-tus="neden">'+EVM.neden+'</button>';
 }
 // Liste tuşu: bütün yemeklerin sıralı listesi açılır, arama kutusu üstünde hazır durur (klavye kendiliğinden açılmaz)
@@ -4131,5 +4133,6 @@ function tnIlkZiyaret(){
 </script>
 <script src="/bugun.js"></script>
 <script src="/kombo.js"></script>
+<script src="/el.js"></script>
 </body>
 </html>
