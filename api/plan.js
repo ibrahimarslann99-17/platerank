@@ -274,7 +274,8 @@ function anahtarDogru(id, a) {
 async function polar(yol, { method = 'GET', body } = {}) {
   const r = await fetch(POLAR + yol, {
     method,
-    headers: { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    // Polar 2027-01 sürümü 1 Ocak 2027'de varsayılan oluyor ve bazı alanları kaldırıyor; sürümü sabitliyoruz.
+    headers: { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json', 'Polar-Version': '2026-10' },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!r.ok) throw new Error(`polar ${method} ${yol}: ${r.status} ${(await r.text()).slice(0, 300)}`);
