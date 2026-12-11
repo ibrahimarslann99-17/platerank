@@ -131,6 +131,20 @@
     }).filter(Boolean);
   }
 
+  // Günün tok kaldığı toplam süre (saat): her öğünün süresi, bir sonraki öğün başlayınca kesilir.
+  // Öğün cevaplandıysa kişinin bildirdiği süre, yoksa hesap (kişisel katsayıyla). Paylaşım kartının ana cümlesi bu.
+  function gunTok(gun){
+    var l = ogunler(gun), top = 0;
+    l.forEach(function(o, i){
+      var h = hesap(o.kalemler); if(h.sure == null) return;
+      var c = tokluk[o.id];
+      var dk = c && c.sure_dk ? c.sure_dk : h.sure * kisiK() * 60;
+      if(l[i+1]) dk = Math.min(dk, dkFark(o.bas, l[i+1].bas));
+      top += Math.max(0, dk);
+    });
+    return top >= 30 ? yarim(top / 60) : null;
+  }
+
   // ---------- ekleme ----------
   function ekle(fid, porsiyon, zaman){
     var simdi = zaman ? new Date(zaman) : new Date();
@@ -389,7 +403,10 @@
           var gun3 = secGun || gunAnahtari(new Date());
           var items = gununKayitlari(gun3).map(function(x){ var f = yemek(x.yemek_id); return f ? { a: f.ad, k: Math.round(f.kcal * x.porsiyon), p: f.protein != null ? Math.round(f.protein * x.porsiyon) : null } : null; }).filter(Boolean).slice(0, 6);
           var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(items))));
-          var res = await fetch('/api/menu-card?i=' + encodeURIComponent(b64) + T.l); if(!res.ok) throw new Error('kart');
+          var og3 = ogunler(gun3), ts = gunTok(gun3), gt = { k: 0, p: 0 };
+          og3.forEach(function(o){ var hh = hesap(o.kalemler); gt.k += hh.kcal; gt.p += hh.protein; });
+          var ek = ts ? '&s=' + ts + '&n=' + og3.length + '&k=' + gt.k + '&p=' + gt.p : '';
+          var res = await fetch('/api/menu-card?i=' + encodeURIComponent(b64) + T.l + ek); if(!res.ok) throw new Error('kart');
           var url = URL.createObjectURL(await res.blob()); var l = document.createElement('a'); l.href = url; l.download = T.dosya;
           document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000); toast(T.kartIndi);
         }catch(er){ toast(T.kartHata); }

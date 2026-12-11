@@ -1059,6 +1059,18 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
 .mbas .mb-y b{font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mbas .mb-y small{font-size:12px;color:var(--ink-muted);margin-top:2px;}
 .mbas .mb-d{flex:none;font-size:12.5px;font-weight:700;background:var(--forest);color:#FFFFFF;border-radius:999px;padding:8px 12px;}
+/* ---------- Lig harfi geri planda, saat önde (11.12) ---------- */
+.tl-a{font-size:10.5px;letter-spacing:.06em;}
+.tsure b{font-size:17px;}
+.tsure b small{font-size:11.5px;}
+.surus-tek .sw{padding-left:16px;}
+.surus-tek .sw::before{content:'';top:12px;bottom:12px;height:auto;width:6px;border-radius:3px;}
+.oner .os{flex:none;width:6px;height:22px;border-radius:3px;font-size:0;background:currentColor;}
+.m-sn .lg small{font-size:11px;font-weight:600;}
+body.yeniev .surus .sm{flex-direction:column;gap:1px;padding:8px 2px;}
+body.yeniev .surus .sm svg{display:none;}
+.surus .sm small{font:600 10.5px/1.2 'Figtree',system-ui,sans-serif;opacity:.72;}
+@media (min-width:700px){ .tl-a{font-size:12px;} }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"PlateRank","url":"https://platerank.dev/","description":"Yemekleri kalori başına doyuruculuğa göre sıralayan topluluk destekli tier listesi.","inLanguage":"tr-TR"},{"@type":"ItemList","name":"En doyurucu yiyecekler","description":"Kalori başına doyuruculuk skoru en yüksek yemekler.","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"name":"Ayran"},{"@type":"ListItem","position":2,"name":"Lupin tabule salatası"},{"@type":"ListItem","position":3,"name":"Tempeh sote"},{"@type":"ListItem","position":4,"name":"Haşlanmış patates"},{"@type":"ListItem","position":5,"name":"Miso çorbası"},{"@type":"ListItem","position":6,"name":"Seitan sote"},{"@type":"ListItem","position":7,"name":"Tempeh şiş (sebzeli)"},{"@type":"ListItem","position":8,"name":"Quorn taco kasesi"},{"@type":"ListItem","position":9,"name":"Kenevirli Quorn sezar salata"},{"@type":"ListItem","position":10,"name":"Wonton çorbası"},{"@type":"ListItem","position":11,"name":"Minestrone çorbası"},{"@type":"ListItem","position":12,"name":"Mercimek çorbası"},{"@type":"ListItem","position":13,"name":"Yayla çorbası"},{"@type":"ListItem","position":14,"name":"Ezogelin çorbası"},{"@type":"ListItem","position":15,"name":"Ceviche"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"En doyurucu yiyecekler hangileri?","acceptedAnswer":{"@type":"Answer","text":"Kalori başına en çok tokluk veren yiyecekler yüksek su hacmi, protein ve lif içerenlerdir: ayran, haşlanmış patates, mercimek ve miso gibi çorbalar, tempeh ve seitan gibi yoğun bitkisel proteinler, ızgara tavuk göğsü ve yağsız balık. PlateRank bu yemekleri S ligine yerleştirir."}},{"@type":"Question","name":"Doyuruculuk skoru nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Puan ölçülmüş bir değer değil, yemekleri birbirine göre sıralayan bir hesaptır. Porsiyon başına protein ve lif puanı yükseltir, kalori yoğunluğu ve şeker düşürür; makro tablosunda görünmeyen su hacmi yüzünden çorba ve sulu yemekler ayrıca elle yukarı alınır ve her yemek kendi türündeki komşularına göre yerleştirilir. 200 üzeri S ligi, 70 altı D ligidir."}},{"@type":"Question","name":"Az kalorili ama doyurucu ne yenir?","acceptedAnswer":{"@type":"Answer","text":"100 kalorinin altında en yüksek tokluk veren seçenekler ayran (65 kcal), miso çorbası (80 kcal), karpuz (85 kcal), tavuk suyu çorbası (90 kcal) ve cacıktır (90 kcal). Hepsi PlateRank'te S ligindedir."}},{"@type":"Question","name":"Bu verinin API'si var mı?","acceptedAnswer":{"@type":"Answer","text":"Evet, tüm yemek veri seti salt-okunur bir REST API üzerinden herkese açık. https://hpxnektzsrdhqzwwkfau.supabase.co/rest/v1/yemekler adresine apikey başlığıyla istek atman yeterli, kayıt veya izin gerekmez."}}]}]}
@@ -1087,9 +1099,9 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
     <button class="ara-hap" id="ara-hap" aria-label="Yemek ara"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   </div>
   <div class="surus" id="surus" role="radiogroup" aria-label="Beslenme modu">
-    <button class="sm" data-surus="spor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg><span>Spor+</span></button>
-    <button class="sm" data-surus="konfor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg><span>Konfor</span></button>
-    <button class="sm" data-surus="eko" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg><span>Eko</span></button>
+    <button class="sm" data-surus="spor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg><span>Kas yapıyorum</span><small>Spor+</small></button>
+    <button class="sm" data-surus="konfor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg><span>Normal bir gün</span><small>Konfor</small></button>
+    <button class="sm" data-surus="eko" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg><span>Uzun tok kalayım</span><small>Eko</small></button>
   </div>
   <p class="surus-alt" id="surus-alt"></p>
   <div class="searchwrap" id="searchwrap">
@@ -1399,7 +1411,7 @@ const TIER_INFO = {
 };
 const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori'};
 function tierLabelHtml(t, n){
-  return `<div class="tier-label"><div class="tl-in"><span class="tl-h">${t}</span><span class="tl-a">${TIER_KISA[t]}</span>${n!=null?`<span class="tl-n">${n}</span>`:''}</div></div>`;
+  return `<div class="tier-label"><div class="tl-in"><span class="tl-a">${TIER_KISA[t]}</span>${n!=null?`<span class="tl-n">${n}</span>`:''}</div></div>`;
 }
 // Liste lig bloklarına bölünür: harf solda renkli sütunda, yemekler sağda.
 function tierListHtml(foods, max, favs, menuSet){
@@ -1496,7 +1508,7 @@ function tsureHtml(t, etiket){
     if(k>1){ const v = t>=k ? 100 : (t>=k-0.5 ? 50 : 0); h += '<span class="tl">'+(v?'<i style="width:'+v+'%;--k:'+(k-1)+'"></i>':'')+'</span>'; }
     h += '<span class="td'+(t>=k?' on':'')+'" style="--k:'+k+'"></span>';
   }
-  return h + '<b>'+saatStr(t)+'<small> sa'+(etiket==='porsiyon' ? '' : ' · '+etiket)+'</small></b></div>';
+  return h + '<b>'+saatStr(t)+'<small> saat'+(etiket==='porsiyon' ? '' : ' · '+etiket)+'</small></b></div>';
 }
 // ---------- Saatsiz satırlar (içecek, malzeme): boşluk hata gibi görünmesin diye rozet + açıklama ----------
 const SICAK_KCAL = 100;   // bu kalorinin üstündeki içecek "tok tutmadan giden kalori" olarak vurgulanır
@@ -1916,21 +1928,21 @@ function kisiselHeroSatir(f){
 }
 function heroHtml(){
   const f = heroSecim();
-  if(!f) return '<div class="hero hero-bos"><div class="hero-harf">S</div><div class="hero-alt">'+(Object.keys(foodCache).length ? 'Alttaki menüden bir bölüm seç.' : 'Mutfak ısınıyor…')+'</div></div>';
+  if(!f) return '<div class="hero hero-bos"><div class="hero-harf"></div><div class="hero-alt">'+(Object.keys(foodCache).length ? 'Alttaki menüden bir bölüm seç.' : 'Mutfak ısınıyor…')+'</div></div>';
   const t = acikmaSuresi(f);
   const bgKart = typeof bgAnaKartHtml==='function' ? bgAnaKartHtml() : '';
   const ic = p=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   return `<div class="hero">
-    <div class="hero-harf">S</div>
+    <div class="hero-harf">${t!=null?saatStr(t):''}</div>
     <div class="hero-ust">Günün tok tutanı</div>
     <div class="hero-ad">${esc(f.ad)}</div>
-    <div class="hero-alt">Az kaloriyle uzun tokluk. Kalori başına en verimli yemeklerden biri, S liginde.</div>
+    <div class="hero-alt">${t!=null?'Az kaloriyle uzun tokluk: 1 porsiyonu seni ~'+saatStr(t)+' saat tutar.':'Az kaloriyle uzun tokluk.'}</div>
     <div class="hero-stat">
       <span>${ic('<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .5 2 1.5 3 2.5 3 0-3-1-5 0-8z"/>')}${f.kcal} kcal</span>
       ${f.protein!=null?`<span>${ic('<path d="M6.5 6.5 17.5 17.5"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>')}${f.protein} g protein</span>`:''}
       ${typeof elCip==='function'?elCip(f):''}
     </div>
-    ${ayniKaloriSuresi(f)!=null?`<div class="hero-tok">${tsureHtml(ayniKaloriSuresi(f))}<div class="ht-alt">aynı 300 kaloride tok tutma süresi · porsiyonu (${f.kcal} kcal) ~${saatStr(t)} sa</div></div>`:''}
+    ${t!=null?`<div class="hero-tok">${tsureHtml(t,'porsiyon')}<div class="ht-alt">1 porsiyon (${f.kcal} kcal) · aynı 300 kaloride ~${saatStr(ayniKaloriSuresi(f))} sa</div></div>`:''}
     ${kisiselHeroSatir(f)}
     <button class="hero-btn" id="hero-btn" data-id="${f.id}" data-m="${f.mutfak}">Listede gör</button>
   </div>
@@ -2002,7 +2014,7 @@ function renderAuto(){
   if(aramaAktif) html += '<div class="sonucbilgi">"'+esc(arama)+'" için '+foods.length+' sonuç · tüm mutfaklarda arandı</div>';
   else if(currentCuisine==='hm') html += hmBanner();
   html += foods.some(f=>ayniKaloriSuresi(f)!=null)
-    ? `<p class="note">Daireler: 1 porsiyonun kaç saat tok tuttuğu. Kaloriler de 1 porsiyon içindir, 100 g değil. ${surus==='konfor' ? 'Sıralama doyuruculuk puanına göre; aynı 300 kalorideki süre için satıra dokun.' : 'Aynı 300 kalorideki süre için satıra dokun.'}</p>`
+    ? `<p class="note">Daireler: 1 porsiyonun kaç saat tok tuttuğu. Kaloriler de 1 porsiyon içindir, 100 g değil. ${surus==='konfor' ? 'Soldaki renk: kalorisine göre ne kadar tok tuttuğu. Aynı 300 kalorideki süre için satıra dokun.' : 'Aynı 300 kalorideki süre için satıra dokun.'}</p>`
     : `<p class="note">Bu bölümde tok tutma süresi yok: ${foods.every(f=>f.tur==='icecek') ? 'içecekler mideden hızlı geçer, içilen kalori tok tutmaz' : (foods.every(f=>f.sadece_malzeme) ? 'malzeme tek başına öğün değil, süre içinde olduğu yemekte hesaplanır' : 'içecekler mideden hızlı geçer, malzemeler tek başına öğün değil')}. Kaloriler 1 porsiyon içindir. Satıra dokununca nedenini görürsün.</p>`;
   if(currentCuisine==='market' && !aramaAktif) html += `<p class="note">Bu sekmedeki ürünlerin besin değerleri <a href="https://tr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> veri tabanından alınmıştır, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> lisansıyla.</p>`;
   html += surusNotu();
@@ -2040,7 +2052,7 @@ function arowHtml(f,i,max,favs,menuSet){
         <button class="menubtn ${inMenu?'on':''}" data-menu="${f.id}" title="Bugüne ekle" aria-label="Bugüne ekle">+</button>
       </div>
       ${tsureHtml(acikmaSuresi(f), 'porsiyon')}${saatsizRozet(f)}
-      <div class="detay">${typeof elSatir==='function'?elSatir(f):''}${ust}${saatsizDetay(f)}${lig} ligi: ${TIER_INFO[lig]}<br>doyuruculuk skoru ${f.doyuruculuk}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+'</span>'):''}${sayfaLink}</div>
+      <div class="detay">${typeof elSatir==='function'?elSatir(f):''}${ust}${saatsizDetay(f)}${t!=null?'<b>~'+saatStr(t)+' saat tok tutar</b> · '+TIER_INFO[lig].split(' · ')[1]:TIER_INFO[lig].split(' · ')[1].replace(/^./,c=>c.toLocaleUpperCase('tr'))}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+' · tokluk puanı '+f.doyuruculuk+'</span>'):''}${sayfaLink}</div>
     </div>`;
 }
 
@@ -2272,7 +2284,7 @@ function meclisSonucCiz(){
     const o = meclis.ozet.get(f.id);
     return `<button class="m-sn" data-msec="${f.id}"><span class="ic">${mutfakIc(f.mutfak)}</span>
       <span class="ad">${esc(f.ad)}<small>${f.kcal} kcal${o&&o.saatli?' · '+o.saatli+' kişi bildirdi':''}${benimBildirim.has(f.id)?' · senin: '+saatYaz(benimBildirim.get(f.id)):''}</small></span>
-      <span class="lg lig-${lig}">${lig}</span></button>`;
+      <span class="lg lig-${lig}">${acikmaSuresi(f)!=null?saatStr(acikmaSuresi(f))+'<small> sa</small>':''}</span></button>`;
   }).join('');
   el.querySelectorAll('[data-msec]').forEach(b=>{ b.onclick = ()=>{ buzz(8); oyAc(b.dataset.msec); }; });
 }
@@ -2376,7 +2388,7 @@ function bildirimFormHtml(){
   return `<div class="bk" id="bk">
     <div class="bk-ust">Tokluk bildir</div>
     <div class="bk-ad">${esc(f.ad)}</div>
-    <div class="bk-meta">${f.kcal} kcal · hesap ${f.doyuruculuk} (${lig} ligi)${eski!=null?' · önceki bildirimin '+saatYaz(eski):''}</div>
+    <div class="bk-meta">${f.kcal} kcal${acikmaSuresi(f)!=null?' · hesap ~'+saatStr(acikmaSuresi(f))+' sa':''}${eski!=null?' · önceki bildirimin '+saatYaz(eski):''}</div>
     <div class="bk-soru">Kaç saat tok tuttu?</div>
     <div class="bk-saat">${SAAT_AD.map((a,i)=>`<button class="${si===i?'on':''}" data-bks="${i}" aria-pressed="${si===i}">${a}</button>`).join('')}</div>
     ${currentUser ? `<div class="bk-soru">Rozet <span>isteğe bağlı · en fazla 2</span></div>
@@ -2445,7 +2457,7 @@ function halkKartHtml(f){
   const siteLig = satietyToTier(f.doyuruculuk);
   const hp = o.medyan_dk!=null ? halkPuani(o.medyan_dk, f.kcal) : null;
   const halkKutu = hp!=null
-    ? `<b class="lig-${satietyToTier(hp)}">${hp}</b><span>halk puanı · ${satietyToTier(hp)}</span>`
+    ? `<b class="lig-${satietyToTier(hp)}">${hp}</b><span>halk puanı</span>`
     : `<b>${f.kcal}</b><span>kcal</span>`;
   const s = rozetSayilari(f.id);
   const rz = ELLE_ROZET.filter(x=>(s[x]||0)>0).sort((a,b)=>s[b]-s[a]);
@@ -3211,7 +3223,7 @@ function neYesem(){
     havuz.slice(0,6).forEach(function(f){
       const lig = satietyToTier(f.doyuruculuk);
       const g = sekerSoku(f); const t = acikmaSuresi(f);
-      h += '<div class="oner"><span class="os lig-'+lig+'">'+lig+'</span><span class="oi"><span class="on">'+esc(f.ad)+'</span>';
+      h += '<div class="oner"><span class="os lig-'+lig+'"></span><span class="oi"><span class="on">'+esc(f.ad)+'</span>';
       h += '<span class="od">'+f.kcal+' kcal'+(f.protein!=null?' · '+f.protein+' g protein':'')+(g?' · şeker şoku: '+g.ad.toLocaleLowerCase("tr"):'')+'</span></span>';
       h += '<span class="ok2">'+(t?'⏱ '+saatStr(t)+' sa':'')+'</span>'+(typeof bgYedimBtn==='function'?bgYedimBtn(f.id):'')+'</div>';
     });
@@ -3570,7 +3582,7 @@ function mutfakBaslikCiz(){
   const c = CUISINES.find(x=>x.id===currentCuisine) || CUISINES[0];
   const ad = ULKE_MUTFAK.indexOf(c.id)>=0 ? c.name + MUTFAK_BASLIK.ulke : (MUTFAK_BASLIK[c.id] || c.name);
   const n = (foodCache[currentCuisine]||[]).length;
-  el.innerHTML = '<span class="mb-ic" aria-hidden="true">'+c.ic+'</span><span class="mb-y"><b>'+esc(ad)+'</b><small>'+(n ? n+MUTFAK_BASLIK.yemek+' · ' : '')+esc(SURUS[surus].ad)+'</small></span><span class="mb-d">'+MUTFAK_BASLIK.degistir+'</span>';
+  el.innerHTML = '<span class="mb-ic" aria-hidden="true">'+c.ic+'</span><span class="mb-y"><b>'+esc(ad)+'</b><small>'+(n ? n+MUTFAK_BASLIK.yemek+' · ' : '')+esc(SURUS[surus].niyet)+'</small></span><span class="mb-d">'+MUTFAK_BASLIK.degistir+'</span>';
   el.hidden = false;
   el.setAttribute('aria-label', ad);
 }
@@ -3582,16 +3594,16 @@ function mutfakBaslikCiz(){
 // ---------- Sürüş modu (Spor+ / Konfor / Eko) ----------
 // Konfor varsayılan: bugünkü doyuruculuk sıralaması. Spor+ kalori başına protein, Eko porsiyon süresi.
 const SURUS = {
-  spor:{ad:'Spor+', alt:'Antrenman yapanlara: kalori başına en çok protein', nasil:'Liste kalori başına proteine göre sıralanır', renk:'#F7EDEC', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg>'},
-  konfor:{ad:'Konfor', alt:'Sıradan bir gün için dengeli seçim', nasil:'Liste doyuruculuk puanına göre sıralanır', renk:'#F6F1E4', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg>'},
-  eko:{ad:'Eko', alt:'Tek tabakla en uzun süre tok kal', nasil:'Liste tek porsiyonun tok tutma süresine göre sıralanır', renk:'#E9F0F7', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg>'}
+  spor:{ad:'Spor+', niyet:'Kas yapıyorum', alt:'kalori başına en çok protein veren üstte', nasil:'Spor+ modu', renk:'#F7EDEC', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg>'},
+  konfor:{ad:'Konfor', niyet:'Normal bir gün', alt:'kalorisine göre en tok tutan üstte', nasil:'Konfor modu', renk:'#F6F1E4', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg>'},
+  eko:{ad:'Eko', niyet:'Uzun tok kalayım', alt:'tek tabakla en uzun tok tutan üstte', nasil:'Eko modu', renk:'#E9F0F7', ik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg>'}
 };
 const SURUS_SIRA = ['spor','konfor','eko'];
 let surus = (function(){ try{ const v = localStorage.getItem('pr_surus'); return SURUS[v] ? v : 'konfor'; }catch(e){ return 'konfor'; } })();
 function surusUygula(){
   document.body.dataset.surus = surus;
   document.querySelectorAll('#surus .sm').forEach(b=>{ const on = b.dataset.surus===surus; b.classList.toggle('on', on); b.setAttribute('aria-checked', on?'true':'false'); });
-  const alt = document.getElementById('surus-alt'); if(alt) alt.innerHTML = SURUS[surus].ik + '<span class="sa-y">' + SURUS[surus].ad + ': ' + SURUS[surus].alt + '<small>' + SURUS[surus].nasil + '</small></span>';
+  const alt = document.getElementById('surus-alt'); if(alt) alt.innerHTML = SURUS[surus].ik + '<span class="sa-y">' + SURUS[surus].niyet + ': ' + SURUS[surus].alt + '<small>' + SURUS[surus].nasil + '</small></span>';
   const mm = document.getElementById('mod-mini'); if(mm){ mm.innerHTML = SURUS[surus].ik; mm.title = SURUS[surus].ad + ' modu: değiştirmek için dokun'; }
   const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', SURUS[surus].renk);
   if(typeof mutfakBaslikCiz==='function' && typeof CUISINES!=='undefined') mutfakBaslikCiz();
@@ -3617,11 +3629,18 @@ function surusListeHtml(foods, max, favs, menuSet){
   return h + '</div></div>';
 }
 function surusNotu(){
-  if(surus==='spor') return '<p class="note"><b>Spor+</b> açık: kalori başına en çok protein veren üstte. Soldaki harf doyuruculuk ligi.</p>';
-  if(surus==='eko') return '<p class="note"><b>Eko</b> açık: tek porsiyonla en uzun tok tutan üstte. Soldaki harf doyuruculuk ligi.</p>';
+  if(surus==='spor') return '<p class="note"><b>Kas yapıyorum</b> seçili: kalori başına en çok protein veren üstte. Soldaki renk: kalorisine göre tokluk.</p>';
+  if(surus==='eko') return '<p class="note"><b>Uzun tok kalayım</b> seçili: tek porsiyonla en uzun tok tutan üstte. Soldaki renk: kalorisine göre tokluk.</p>';
   return '';
 }
-document.querySelectorAll('#surus .sm').forEach(b=> b.onclick = ()=> surusSec(b.dataset.surus));
+// Ana sayfada niyet tuşu hem modu seçer hem listeyi açar; bölüm içindeyken yalnızca modu değiştirir.
+document.querySelectorAll('#surus .sm').forEach(b=> b.onclick = ()=>{
+  surusSec(b.dataset.surus);
+  if(YENI_EV && document.body.classList.contains('ev')){
+    try{ window.va('event', {name:'niyet', data:{mod:b.dataset.surus}}); }catch(e){}
+    modAc('auto');
+  }
+});
 (function(){ const mm = document.getElementById('mod-mini'); if(mm) mm.onclick = ()=> surusSec(SURUS_SIRA[(SURUS_SIRA.indexOf(surus)+1)%3]); })();
 surusUygula();
 
@@ -3646,8 +3665,8 @@ surusUygula();
 // Açılış turu kısa (4 adım); bölümlerin ayrıntısı o bölüme ilk girişte kendi kabarcığıyla gelir.
 const TANITIM = [
   {sec:'#ara-hap', lab:'Ara', b:'Aradığın yemeği bul', m:'Simit, mercimek, cips… Yaz, kalorisini ve kaç saat tok tuttuğunu gör.'},
-  {sec:'#surus', lab:'Mod', b:'Modunu seç', m:'Spor+, Konfor ya da Eko: listeler ve sitenin rengi seçtiğin moda göre değişir. Seçimin bu cihazda kalır.'},
-  {sec:'.nbtn[data-nav="auto"]', lab:'Besin değerleri', b:'Besin değerleri', m:'Yemekler liglere ayrılmış: S en uzun tok tutan, D boş kalori. Satıra dokun, protein, lif ve şekeri gör.'},
+  {sec:'#surus', lab:'Mod', b:'Bugün nasılsın?', m:'Kas yapıyorum, normal bir gün ya da uzun tok kalayım: birine dokun, liste ona göre sıralansın. Sitenin rengi de değişir.'},
+  {sec:'.nbtn[data-nav="auto"]', lab:'Besin değerleri', b:'Besin değerleri', m:'Her yemeğin yanında 1 porsiyonun seni kaç saat tok tuttuğu yazar. Satıra dokun, protein, lif ve şekeri gör.'},
   {sec:'.nbtn[data-nav="yesem"]', lab:'Ne yesem?', b:'Ne yesem? · Protein', m:'Ne kadar aç olduğunu söyle, sana en uzun tok tutacak seçenekleri sıralayalım; günlük protein ihtiyacını da burada hesapla.'},
   {sec:'.nbtn[data-nav="comm"]', lab:'Meclis-i Mide', b:'Meclis-i Mide', m:'Yediğin yemek seni kaç saat tuttu? Burada bildirirsin; herkesin bildirdiği saatler ve rozetler de burada.'},
   {sec:'.nbtn[data-nav="bilgi"]', lab:'Profil', b:'Profil', m:'Bilgilerin, menün ve favorilerin. Giriş yaparsan cihazların arasında seninle gelir.'}
@@ -3960,7 +3979,7 @@ function duelloKart(f, secim, kazanId, sonuc){
     <img class="dl-img" src="/img/yemek/${slug}.webp" alt="" decoding="async" onerror="this.outerHTML='<div class=&quot;dl-img&quot;>?</div>'">
     <span class="dl-ad">${esc(f.ad)}</span>
     <span class="dl-kc">${EVM.porsiyon(f.kcal)}</span>
-    ${sonuc ? `<span class="dl-lig" style="background:${ligRenk}">${lig}</span><span class="dl-saat">${EVM.saat(t)}</span>` : ''}
+    ${sonuc ? `<span class="dl-saat">${EVM.saat(t)}</span>` : ''}
   </button>`;
 }
 function duelloCiz(){

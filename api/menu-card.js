@@ -136,6 +136,36 @@ function buildTree(items, toplamKcal, toplamProtein, en) {
   };
 }
 
+// Kahraman kartı (Bugün günlüğü, 11.12): kartın yıldızı kullanıcı. Ana cümle "1.420 kaloriyle 9,5 saat tok",
+// altında yediklerinin kısa listesi. s (günün tok saati) gelmezse eski menü kartı çizilir.
+function sayiYaz(x, en) { return en ? String(x) : String(x).replace('.', ','); }
+function binlik(x, en) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, en ? ',' : '.'); }
+function div(style, children) { return { type: 'div', props: { style: Object.assign({ display: 'flex' }, style), children } }; }
+
+function heroTree(items, o) {
+  const en = o.en;
+  const fazla = Math.max(0, o.toplamKalem - items.length);
+  const satirlar = items.map((it) =>
+    div({ justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px dashed #D2D1C4', paddingTop: 9, paddingBottom: 9 }, [
+      div({ fontSize: 22, color: '#15171B' }, kisalt(it.a, 44)),
+      div({ fontSize: 17, color: '#6B7079', whiteSpace: 'nowrap' }, `${it.k} kcal`),
+    ])
+  );
+  if (fazla) satirlar.push(div({ fontSize: 16, color: '#6B7079', paddingTop: 8 }, en ? `+${fazla} more` : `+${fazla} yemek daha`));
+  return div({ width: '1200px', height: '630px', flexDirection: 'column', justifyContent: 'space-between', background: '#F5F5F2', padding: '52px 64px', fontFamily: 'Figtree' }, [
+    div({ flexDirection: 'column' }, [
+      div({ fontSize: 20, letterSpacing: 4, color: '#1E5A3D' }, en ? 'PLATERANK · MY DAY' : 'PLATERANK · BUGÜNÜM'),
+      div({ fontSize: 64, color: '#15171B', lineHeight: 1.08, marginTop: 16, width: '100%' }, o.baslik),
+      div({ fontSize: 24, color: '#6B7079', marginTop: 10 }, o.alt),
+    ]),
+    div({ flexDirection: 'column' }, satirlar),
+    div({ justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #D2D1C4', paddingTop: 20 }, [
+      div({ fontSize: 26, color: '#1E5A3D' }, en ? 'How long does yours last?' : 'Seninki kaç saat?'),
+      div({ fontSize: 24, color: '#15171B' }, 'platerank.dev'),
+    ]),
+  ]);
+}
+
 module.exports = {
   fetch: async function (request) {
     try {
@@ -162,6 +192,27 @@ module.exports = {
 
       const toplamKcal = items.reduce((s, it) => s + it.k, 0);
       const toplamProtein = items.reduce((s, it) => s + (it.p || 0), 0);
+
+      const tokSaat = Number(searchParams.get('s'));
+      if (tokSaat >= 0.5 && tokSaat <= 24) {
+        const n = Math.max(1, Math.min(12, Math.round(Number(searchParams.get('n')) || 1)));
+        const k = Math.max(0, Math.min(20000, Math.round(Number(searchParams.get('k')) || toplamKcal)));
+        const p = Math.max(0, Math.min(1000, Math.round(Number(searchParams.get('p')) || toplamProtein)));
+        const sY = sayiYaz(Math.round(tokSaat * 2) / 2, en), kY = binlik(k, en);
+        const baslik = en ? `${sY} hours full on ${kY} calories` : `${kY} kaloriyle ${sY} saat tok`;
+        const alt = en ? `${n} ${n === 1 ? 'meal' : 'meals'} · ${p} g protein` : `${n} öğün · ${p} g protein`;
+        const goster = items.slice(0, 4);
+        const metin = [baslik, alt, ...goster.map((it) => `${kisalt(it.a, 44)} ${it.k} kcal`),
+          'PLATERANK · MY DAY BUGÜNÜM How long does yours last? Seninki kaç saat? +more yemek daha platerank.dev 0123456789…'].join(' ');
+        const fontH = await getFont(metin);
+        const svgH = await satori(heroTree(goster, { en, baslik, alt, toplamKalem: items.length }), {
+          width: 1200,
+          height: 630,
+          fonts: [{ name: 'Figtree', data: fontH, weight: 700, style: 'normal' }],
+        });
+        const pngH = await sharp(Buffer.from(svgH)).png().toBuffer();
+        return new Response(pngH, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' } });
+      }
 
       const metinToplam = items.map((it) => (it.p != null ? `${it.a} ${it.k} kcal ${it.p} g protein` : `${it.a} ${it.k} kcal`)).join(' ');
       const ALL_TEXT =
