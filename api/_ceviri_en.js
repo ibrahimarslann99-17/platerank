@@ -209,7 +209,7 @@ module.exports = [
   ["B:'Ortalama · idare eder',", "B:'Average · does the job',", 'kod'],
   ["C:'Zayıf doyurucu · çabuk acıktırır',", "C:'Weakly filling · hungry again fast',", 'kod'],
   ["D:'Boş kalori · yedin ama doymadın'", "D:'Empty calories · you ate, you’re not full'", 'kod'],
-  ["const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori'};", "const TIER_KISA = {S:'Champion', A:'Strong', B:'Average', C:'Weak', D:'Empty calories'};", 'kod'],
+  ["const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori', X:'İçecek, malzeme'};", "const TIER_KISA = {S:'Champion', A:'Strong', B:'Average', C:'Weak', D:'Empty calories', X:'Drinks, ingredients'};", 'kod'],
 
   // ---------- rozetler ----------
   ["ad:'Cennetten İndi'", "ad:'Heaven-Sent'", 'kod'],
@@ -326,9 +326,8 @@ module.exports = [
   ['Proteinli içecek biraz tok tutar ama aynı kalorideki katı yemekten kısa. Ne kadar kısa olduğuna dair güvenilir veri yok, bu yüzden süre vermiyoruz. Kalorisi yine günlük toplamına sayılır.', 'A protein drink keeps you a bit full, but for less time than solid food with the same calories. There’s no reliable data on how much less, so we don’t give it a time. Its calories still count toward your daily total.'],
   ['İçecek mideden hızlı geçer, içtiğin kaloriyi vücut bir sonraki öğünde telafi etmez. Bu yüzden içeceklere tok tutma süresi vermiyoruz. Kalorisi yine günlük toplamına sayılır.', 'Drinks pass through the stomach fast, and your body doesn’t make up for liquid calories at the next meal. That’s why drinks get no fullness time. Their calories still count toward your daily total.'],
   ['Malzeme tek başına öğün değil. Tok tutma süresi, içinde kullanıldığı yemekte hesaplanır. Kalorisi yine günlük toplamına sayılır.', 'An ingredient isn’t a meal on its own. Its fullness time is calculated in the dish it goes into. Its calories still count toward your daily total.'],
-  ['Daireler: 1 porsiyonun kaç saat tok tuttuğu. Kaloriler de 1 porsiyon içindir, 100 g değil.', 'Circles: how many hours one serving keeps you full. Calories are per serving too, not per 100 g.', 'kod'],
-  ["'Soldaki renk: kalorisine göre ne kadar tok tuttuğu. Aynı 300 kalorideki süre için satıra dokun.'", "'The color on the left: how filling it is for its calories. Tap a row for the time per 300 calories.'", 'kod'],
-  ["'Aynı 300 kalorideki süre için satıra dokun.'", "'Tap a row for the time per 300 calories.'", 'kod'],
+  ['Saat ve kalori 1 porsiyon içindir, 100 g değil.', 'Hours and calories are per serving, not per 100 g.', 'kod'],
+  ["' Soldaki renk: kalorisine göre ne kadar tok tuttuğu.'", "' The color on the left: how filling it is for its calories.'", 'kod'],
   ['En çok tok tutandan başlar. Sağdaki süre, tahmini tekrar acıkma zamanın.', 'Starts with the most filling. The time on the right is when you’ll likely be hungry again.'],
   ['En çok bildirilen üstte. Satıra dokun: halkın kartı, rozetler, hesapla kavgası.', 'Most reported on top. Tap a row: the crowd’s card, badges, and its fight with the math.'],
   ['Kilonu girince hedefin ve örnek tabaklar burada çıkacak.', 'Enter your weight and your target and sample plates will show up here.'],

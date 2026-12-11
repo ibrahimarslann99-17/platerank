@@ -1063,8 +1063,14 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
 .tl-a{font-size:10.5px;letter-spacing:.06em;}
 .tsure b{font-size:17px;}
 .tsure b small{font-size:11.5px;}
-.surus-tek .sw{padding-left:16px;}
-.surus-tek .sw::before{content:'';top:12px;bottom:12px;height:auto;width:6px;border-radius:3px;}
+.surus-tek .sw{padding-left:0;}
+.surus-tek .sw::before{display:none;}
+/* içecek ve malzeme: süre verilmeyenler kendi grubunda */
+.tier-X .tier-label{background:var(--ink-muted);}
+/* ana sayfa: niyet kartları tuşların üstünde, açıklama kutusu yok (şerit kendini anlatıyor) */
+body.yeniev.ev .surus-alt{display:none;}
+#evtus > .tk-serit{margin:0 0 12px;}
+#evtus > .tk-serit .tk-cips button{border-style:solid;background:var(--card);}
 .oner .os{flex:none;width:6px;height:22px;border-radius:3px;font-size:0;background:currentColor;}
 .m-sn .lg small{font-size:11px;font-weight:600;}
 body.yeniev .surus .sm{flex-direction:column;gap:1px;padding:8px 2px;}
@@ -1409,16 +1415,16 @@ const TIER_INFO = {
   C:'Zayıf doyurucu · çabuk acıktırır',
   D:'Boş kalori · yedin ama doymadın'
 };
-const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori'};
+const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori', X:'İçecek, malzeme'};
 function tierLabelHtml(t, n){
   return `<div class="tier-label"><div class="tl-in"><span class="tl-a">${TIER_KISA[t]}</span>${n!=null?`<span class="tl-n">${n}</span>`:''}</div></div>`;
 }
 // Liste lig bloklarına bölünür: harf solda renkli sütunda, yemekler sağda.
 function tierListHtml(foods, max, favs, menuSet){
-  const g = {S:[],A:[],B:[],C:[],D:[]};
-  foods.forEach(f=>g[satietyToTier(f.doyuruculuk)].push(f));
+  const g = {S:[],A:[],B:[],C:[],D:[],X:[]};
+  foods.forEach(f=>g[saatsiz(f) ? 'X' : satietyToTier(f.doyuruculuk)].push(f));
   let h = '';
-  TIER_ORDER.forEach(t=>{
+  TIER_ORDER.concat('X').forEach(t=>{
     if(!g[t].length) return;
     h += `<div class="tier tier-${t} tliste">${tierLabelHtml(t, g[t].length)}<div class="tier-rows">`;
     g[t].forEach((f,i)=>{ h += arowHtml(f,i,max,favs,menuSet); });
@@ -2014,10 +2020,9 @@ function renderAuto(){
   if(aramaAktif) html += '<div class="sonucbilgi">"'+esc(arama)+'" için '+foods.length+' sonuç · tüm mutfaklarda arandı</div>';
   else if(currentCuisine==='hm') html += hmBanner();
   html += foods.some(f=>ayniKaloriSuresi(f)!=null)
-    ? `<p class="note">Daireler: 1 porsiyonun kaç saat tok tuttuğu. Kaloriler de 1 porsiyon içindir, 100 g değil. ${surus==='konfor' ? 'Soldaki renk: kalorisine göre ne kadar tok tuttuğu. Aynı 300 kalorideki süre için satıra dokun.' : 'Aynı 300 kalorideki süre için satıra dokun.'}</p>`
+    ? `<p class="note">Saat ve kalori 1 porsiyon içindir, 100 g değil.${surus==='konfor' ? ' Soldaki renk: kalorisine göre ne kadar tok tuttuğu.' : ''}</p>`
     : `<p class="note">Bu bölümde tok tutma süresi yok: ${foods.every(f=>f.tur==='icecek') ? 'içecekler mideden hızlı geçer, içilen kalori tok tutmaz' : (foods.every(f=>f.sadece_malzeme) ? 'malzeme tek başına öğün değil, süre içinde olduğu yemekte hesaplanır' : 'içecekler mideden hızlı geçer, malzemeler tek başına öğün değil')}. Kaloriler 1 porsiyon içindir. Satıra dokununca nedenini görürsün.</p>`;
   if(currentCuisine==='market' && !aramaAktif) html += `<p class="note">Bu sekmedeki ürünlerin besin değerleri <a href="https://tr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> veri tabanından alınmıştır, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> lisansıyla.</p>`;
-  html += surusNotu();
   const _ms = new Set(typeof bgBugunIdleri==='function' ? bgBugunIdleri() : myMenu());
   html += surus==='konfor' ? tierListHtml(foods, max, myFavs(), _ms) : surusListeHtml(foods, max, myFavs(), _ms);
   return html;
@@ -3878,7 +3883,8 @@ function evTuslariCiz(){
   const dAlt = dk && dk.gun===duelloGun() ? EVM.duelloOynadi+(duelloSeri().seri>1 ? EVM.seriEk(duelloSeri().seri) : '')
     : d ? EVM.ikili(d.a.ad, d.b.ad) : EVM.duelloVars;
   const tus = (id, b, alt, koyu, ek)=>'<button type="button" class="etus'+(koyu?' koyu':'')+(ek?' '+ek:'')+'" data-tus="'+id+'">'+evIk(id)+'<div><b>'+b+'</b><span>'+esc(alt)+'</span></div></button>';
-  k.innerHTML = '<div class="evtus">'
+  k.innerHTML = (typeof takilHtml==='function' ? takilHtml() : '')
+    + '<div class="evtus">'
     + tus('ara', EVM.araB, EVM.araA(ts ? ts.textContent : '800+'))
     + tus('yesem', EVM.yesemB, EVM.yesemA)
     + tus('protein', EVM.protB, ph ? EVM.protA(ph) : EVM.protYok)
@@ -3887,7 +3893,6 @@ function evTuslariCiz(){
     + tus('meclis', EVM.meclisB, EVM.meclisA)
     + '<a class="evplan" href="'+EVM.planUrl+'" data-tus="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><div><b>'+EVM.planB+'</b><span>'+EVM.planA+'</span></div><span class="ok">→</span></a>'
     + '</div>'
-    + (typeof takilHtml==='function' ? takilHtml() : '')
     + '<button type="button" class="link-btn ev-neden" data-tus="neden">'+EVM.neden+'</button>';
 }
 // Liste tuşu: bütün yemeklerin sıralı listesi açılır, arama kutusu üstünde hazır durur (klavye kendiliğinden açılmaz)
