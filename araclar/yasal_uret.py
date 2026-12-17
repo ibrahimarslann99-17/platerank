@@ -53,7 +53,7 @@ S['kosullar'] = ('tr', '/kosullar', '/en/terms', 'Kullanım koşulları',
 
   <h2>Abonelik ve ödeme</h2>
   <ul>
-    <li>Tok Plan aylık 5 ABD doları ya da yıllık 30 ABD dolarıdır. Bulunduğun ülkeye göre vergi eklenebilir; ödeme ekranında son tutarı görürsün.</li>
+    <li>Tok Plan aylık ya da yıllık ücretlidir; güncel fiyat plan sayfasında yazar. Bulunduğun ülkeye göre vergi eklenebilir; ödeme ekranında son tutarı görürsün.</li>
     <li>Ödemeler, satıcı sıfatıyla (merchant of record) <a href="https://polar.sh">Polar</a> tarafından alınır ve faturalanır. Kart bilgilerin PlateRank'e ulaşmaz.</li>
     <li>Abonelik sen iptal edene kadar seçtiğin dönemin sonunda (aylık ya da yıllık) otomatik yenilenir.</li>
     <li>İstediğin zaman, ödeme e-postandaki bağlantıdan, Polar müşteri portalından ya da bize yazarak iptal edebilirsin. İptalden sonra ödediğin dönemin sonuna kadar erişimin sürer.</li>

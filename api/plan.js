@@ -2,6 +2,7 @@
 // POST                 : form girdisini alir, hedefi hesaplar, plani kaydeder. Doner: ucretsiz kisim + onizleme
 //                        (ogun saatleri ve kahvalti karsilastirmasi; yemek adlari yok).
 // POST ?islem=odeme    : { plan_id } -> Polar odeme oturumu acar, { url } doner.
+// GET  ?fiyat=tr|en    : { birim, ay, yil } (kurus/sent). Polar'daki urunden okunur; Turkce sayfa urunde TL fiyati varsa TL doner.
 // GET  ?liste=tr|en    : ankette "normalde ne yersin" aramasi icin plana girebilen yemekler: [[id8, ad, tur], ...]
 // GET  ?id=            : plan. Erisim su yollardan biriyle acilir, yoksa sadece ucretsiz kisim:
 //                        1) checkout_id: Polar'a sorulur, odeme bu plana aitse plan hemen acilir ve erisim anahtari verilir
@@ -282,6 +283,26 @@ async function polar(yol, { method = 'GET', body } = {}) {
   return r.json();
 }
 
+// Fiyatlar Polar'daki urunden okunur: sayfada yazan ile karttan cekilen hep ayni olsun. Turkce planda iki urunde de TL fiyati
+// varsa odeme TL acilir, yoksa dolar kalir. 0 tutar yarim kalmis form demektir, fiyat sayilmaz. Bellekte 5 dakika tutulur.
+let fiyatBellek = null;
+async function urunFiyat(urun) {
+  const f = {};
+  for (const p of (await polar(`/products/${urun}`)).prices || []) {
+    if (p.amount_type === 'fixed' && !p.is_archived && p.price_amount > 0) f[String(p.price_currency).toLowerCase()] = p.price_amount;
+  }
+  return f;
+}
+async function fiyatlar(dil) {
+  if (!fiyatBellek || Date.now() - fiyatBellek.t > 5 * 60 * 1000) {
+    const [ay, yil] = await Promise.all([urunFiyat(URUN), URUN_YIL ? urunFiyat(URUN_YIL) : null]);
+    fiyatBellek = { t: Date.now(), ay, yil };
+  }
+  const { ay, yil } = fiyatBellek;
+  const birim = dil === 'tr' && ay.try && (!yil || yil.try) ? 'try' : 'usd';
+  return ay[birim] ? { birim, ay: ay[birim], yil: yil ? yil[birim] || null : null } : null;
+}
+
 function govde(req) {
   return typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 }
@@ -298,10 +319,13 @@ module.exports = async function handler(req, res) {
       const [kayit] = await sorgu(`planlar?id=eq.${id}&select=id,email,dil`);
       if (!kayit) return res.status(404).json({ hata: 'yok' });
       const sayfa = kayit.dil === 'en' ? '/en/plan' : '/tok-plan';
+      // Fiyat okunamazsa odeme yine acilsin; para birimini o zaman Polar secer
+      const f = await fiyatlar(kayit.dil === 'en' ? 'en' : 'tr').catch((e) => { console.error('fiyat', e); return null; });
       const c = await polar('/checkouts/', {
         method: 'POST',
         body: {
           products: [urun],
+          ...(f ? { currency: f.birim } : {}),
           customer_email: kayit.email,
           metadata: { plan_id: id },
           success_url: `${SITE}${sayfa}?id=${id}&checkout_id={CHECKOUT_ID}`,
@@ -327,6 +351,14 @@ module.exports = async function handler(req, res) {
       let on = null;
       try { on = await onizleme(kayit); } catch (e) { console.error('onizleme', e); }
       return res.status(200).json({ plan_id: kayit.id, ...ucretsiz(h), onizleme: on, yillik: !!URUN_YIL });
+    }
+
+    if (req.method === 'GET' && req.query.fiyat) {
+      if (!process.env.POLAR_ACCESS_TOKEN) return res.status(503).json({ hata: 'odeme_kapali' });
+      const f = await fiyatlar(req.query.fiyat === 'en' ? 'en' : 'tr');
+      if (!f) return res.status(404).json({ hata: 'yok' });
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
+      return res.status(200).json(f);
     }
 
     // Anketteki yemek aramasi: plana girebilen yemekler. Tatli ve icecek plana girmedigi icin listede de yok.

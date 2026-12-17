@@ -14,6 +14,22 @@
   function oku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function izle(ad, veri) { try { window.va && window.va('event', { name: ad, data: veri || {} }); } catch (e) {} }
 
+  // ---------- fiyat ----------
+  // Sayfadaki [data-fiyat] yerlerine Polar'daki fiyat yazilir (ay, yil, yil12 = yilligin aya dusen kismi). Okunamazsa yazili dolar kalir.
+  var F = null;
+  function para(n) {
+    n = F.birim === 'try' ? Math.round(n / 100) : n / 100;
+    return new Intl.NumberFormat(D.dil === 'tr' ? 'tr-TR' : 'en', { style: 'currency', currency: F.birim.toUpperCase(), currencyDisplay: 'narrowSymbol', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+  }
+  function fiyatYaz() {
+    if (!F) return;
+    document.querySelectorAll('[data-fiyat]').forEach(function (x) {
+      var n = { ay: F.ay, yil: F.yil, yil12: F.yil && F.yil / 12 }[x.dataset.fiyat];
+      if (n) x.textContent = para(n);
+    });
+  }
+  fetch('/api/plan?fiyat=' + D.dil).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) { if (f && f.ay) { F = f; fiyatYaz(); } }).catch(function () {});
+
   // ---------- anket ----------
   function secenek(anahtar, deger, baslik, alt) {
     var on = D[anahtar] === deger ? ' on' : '';
@@ -324,10 +340,11 @@
       '<div class="tp-hedefler"><div><b>' + s.gunluk.kcal.toLocaleString('en-US') + '</b><span>kcal a day</span></div><div><b>' + s.gunluk.protein + ' g</b><span>protein</span></div><div><b>' + s.ogunSayisi + '</b><span>meals</span></div></div>' +
       '<p class="tp-acik">Fat ' + s.gunluk.yag + ' g · Carbs ' + s.gunluk.karbonhidrat + ' g · Fiber ' + s.gunluk.lif + ' g</p>' +
       '<div class="tp-kilit"><div class="bulanik">' + liste + '</div><div class="ust">7-day plan, meal by meal</div></div>' +
-      '<button type="button" class="tp-cta" data-ode="' + id + '" data-donem="ay">Unlock my plan · $5/month</button>' +
-      (s.yillik ? '<button type="button" class="tp-cta tp-cta-yil" data-ode="' + id + '" data-donem="yil">Yearly · $30 <small>($2.50/month)</small></button>' : '') +
+      '<button type="button" class="tp-cta" data-ode="' + id + '" data-donem="ay">Unlock my plan · <span data-fiyat="ay">$5</span>/month</button>' +
+      (s.yillik ? '<button type="button" class="tp-cta tp-cta-yil" data-ode="' + id + '" data-donem="yil">Yearly · <span data-fiyat="yil">$30</span> <small>(<span data-fiyat="yil12">$2.50</span>/month)</small></button>' : '') +
       '<p class="tp-not">Cancel anytime · Refund within 14 days · Secure checkout by Polar</p>' +
       '<div class="tp-hata" role="alert"></div></div>';
+    fiyatYaz();
     goster(sonuc);
   }
 

@@ -120,8 +120,8 @@ const JS = [
   ['<span>meals</span>', '<span>öğün</span>'],
   ["'<p class=\"tp-acik\">Fat ' + s.gunluk.yag + ' g · Carbs ' + s.gunluk.karbonhidrat + ' g · Fiber ' + s.gunluk.lif + ' g</p>'", "'<p class=\"tp-acik\">Yağ ' + s.gunluk.yag + ' g · Karbonhidrat ' + s.gunluk.karbonhidrat + ' g · Lif ' + s.gunluk.lif + ' g</p>'"],
   ['<div class="ust">7-day plan, meal by meal</div>', '<div class="ust">7 günlük plan, öğün öğün</div>'],
-  ['>Unlock my plan · $5/month</button>', '>Planımı aç · aylık 5 $</button>'],
-  ['>Yearly · $30 <small>($2.50/month)</small></button>', '>Yıllık · 30 $ <small>(aylık 2,5 $)</small></button>'],
+  ['>Unlock my plan · <span data-fiyat="ay">$5</span>/month</button>', '>Planımı aç · aylık <span data-fiyat="ay">5 $</span></button>'],
+  ['>Yearly · <span data-fiyat="yil">$30</span> <small>(<span data-fiyat="yil12">$2.50</span>/month)</small></button>', '>Yıllık · <span data-fiyat="yil">30 $</span> <small>(aylık <span data-fiyat="yil12">2,5 $</span>)</small></button>'],
   ['>Cancel anytime · Refund within 14 days · Secure checkout by Polar</p>', '>İstediğin zaman iptal · 14 gün içinde iade · Güvenli ödeme: Polar</p>'],
   ["t.textContent = 'Opening checkout…';", "t.textContent = 'Ödeme açılıyor…';"],
   ["'Checkout opens soon. Your targets are saved to this link.' : 'Couldn\\u2019t open checkout. Try again.'", "'Ödeme yakında açılıyor. Hedeflerin bu bağlantıda kayıtlı.' : 'Ödeme açılamadı. Tekrar dene.'"],
@@ -188,7 +188,7 @@ const SAYFA = [
   ['<li>A weekly shopping list, and recipes for 300+ dishes right inside the plan</li>', '<li>Haftalık alışveriş listesi ve planın içinde 300’den fazla yemeğin tarifi</li>'],
   ['<li>Cook once, eat twice: a dinner you cook comes back as lunch the next day</li>', '<li>Bir pişir, iki ye: pişirdiğin akşam yemeği ertesi gün öğlene de gelir</li>'],
   ['data-basla>Build my plan</button>', 'data-basla>Planımı kur</button>'],
-  ['<p class="tp-not">Your daily targets are free. The full plan is $5/month or $30/year, cancel anytime.</p>', '<p class="tp-not">Günlük hedeflerin ücretsiz. Tam plan aylık 5 $ ya da yıllık 30 $, istediğin zaman iptal.</p>'],
+  ['<p class="tp-not">Your daily targets are free. The full plan is <span data-fiyat="ay">$5</span>/month or <span data-fiyat="yil">$30</span>/year, cancel anytime.</p>', '<p class="tp-not">Günlük hedeflerin ücretsiz. Tam plan aylık <span data-fiyat="ay">5 $</span> ya da yıllık <span data-fiyat="yil">30 $</span>, istediğin zaman iptal.</p>'],
   ['<h2>How it works</h2>', '<h2>Nasıl çalışıyor?</h2>'],
   ['<div>Answer 11 short questions: your goal, body, schedule, diet and what you usually eat.</div>', '<div>11 kısa soruyu cevapla: hedefin, vücudun, günün, beslenmen ve normalde ne yediğin.</div>'],
   ['<div>See your daily calories and protein, and how long your usual meals actually keep you full.</div>', '<div>Günlük kalori ve proteinini, her zamanki öğünlerinin seni gerçekte ne kadar tok tuttuğunu gör.</div>'],
@@ -224,7 +224,7 @@ function tokPlanSayfasiTr() {
   const t = tokPlanSayfasi();
   return {
     baslik: 'Tok Plan: seni tok tutan haftalık yemek planı | PlateRank',
-    aciklama: 'Her öğün için kalori ve protein hedefi olan, gününe göre zamanlanmış, her öğünün seni bir sonrakine kadar tok tuttuğu kişisel haftalık yemek planı. Günlük hedefler ücretsiz, tam plan aylık 5 $ ya da yıllık 30 $.',
+    aciklama: 'Her öğün için kalori ve protein hedefi olan, gününe göre zamanlanmış, her öğünün seni bir sonrakine kadar tok tuttuğu kişisel haftalık yemek planı. Günlük hedefler ücretsiz.',
     kanonik: 'https://platerank.dev/tok-plan',
     css: t.css,
     govde: uygula(t.govde, SAYFA, 'sayfa'),

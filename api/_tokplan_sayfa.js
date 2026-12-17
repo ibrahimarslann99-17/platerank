@@ -82,7 +82,7 @@ function govde() {
     <li>Cook once, eat twice: a dinner you cook comes back as lunch the next day</li>
   </ul>
   <button class="tp-cta" type="button" data-basla>Build my plan</button>
-  <p class="tp-not">Your daily targets are free. The full plan is $5/month or $30/year, cancel anytime.</p>
+  <p class="tp-not">Your daily targets are free. The full plan is <span data-fiyat="ay">$5</span>/month or <span data-fiyat="yil">$30</span>/year, cancel anytime.</p>
 
   <div class="tp-kutu">
     <h2>How it works</h2>
