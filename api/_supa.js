@@ -39,18 +39,47 @@ async function kullanici(req) {
 // ve webhook geldiginde henuz giris yapmamis kullanici ancak plan id ile bulunur.
 // E-postalar kucuk harfle saklanir; PostgREST or() icinde nokta iceren deger tirnakla verilir.
 const UUID_ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-async function aboneMi(userId, email, planId) {
+const gecerli = (s) => s.durum === 'aktif' ||
+  (s.durum === 'iptal_edildi' && !!s.donem_sonu && Date.parse(s.donem_sonu) > Date.now());
+// Gecerli abonelik satiri (email, plan_id) ya da null
+async function abonelikBul(userId, email, planId) {
   const e = String(email || '').toLowerCase().replace(/"/g, '');
   const parca = [`email.eq."${e}"`];
   if (userId && UUID_.test(userId)) parca.push(`user_id.eq.${userId}`);
   if (planId && UUID_.test(planId)) parca.push(`plan_id.eq.${planId}`);
   const kosul = `(${parca.join(',')})`;
-  const satirlar = await sorgu(`abonelikler?select=durum,donem_sonu&or=${encodeURIComponent(kosul)}`);
-  const simdi = Date.now();
-  return (satirlar || []).some((s) =>
-    s.durum === 'aktif' ||
-    (s.durum === 'iptal_edildi' && s.donem_sonu && Date.parse(s.donem_sonu) > simdi)
-  );
+  const satirlar = await sorgu(`abonelikler?select=email,plan_id,durum,donem_sonu&or=${encodeURIComponent(kosul)}`);
+  return (satirlar || []).find(gecerli) || null;
+}
+async function aboneMi(userId, email, planId) { return !!(await abonelikBul(userId, email, planId)); }
+
+function durumCevir(tip, a) {
+  if (tip === 'subscription.revoked') return 'sona_erdi';
+  if (a.status === 'active') return a.cancel_at_period_end ? 'iptal_edildi' : 'aktif';
+  if (a.status === 'canceled') return a.ended_at ? 'sona_erdi' : 'iptal_edildi';
+  if (['past_due', 'unpaid', 'incomplete'].includes(a.status)) return 'odeme_bekliyor';
+  return 'sona_erdi';
 }
 
-module.exports = { sorgu, kullanici, aboneMi };
+// Polar abonelik nesnesini abonelikler tablosuna yazar: webhook (api/polar-webhook.js) ve
+// webhook gelmediginde dogrudan Polar'a soran plan sayfasi (api/plan.js) ayni yolu kullanir.
+async function abonelikYaz(a, tip = '') {
+  const planId = a.metadata?.plan_id;
+  const satir = {
+    polar_abonelik_id: a.id,
+    email: String(a.customer?.email || '').toLowerCase(),
+    plan_id: UUID_.test(planId || '') ? planId : null,
+    durum: durumCevir(tip, a),
+    donem_sonu: a.current_period_end || null,
+    updated_at: new Date().toISOString(),
+  };
+  if (!satir.polar_abonelik_id || !satir.email) return null;
+  if (satir.plan_id) {
+    const [p] = await sorgu(`planlar?id=eq.${satir.plan_id}&select=user_id`);
+    if (p?.user_id) satir.user_id = p.user_id;
+  }
+  await sorgu('abonelikler?on_conflict=polar_abonelik_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: satir });
+  return satir;
+}
+
+module.exports = { sorgu, kullanici, aboneMi, abonelikBul, abonelikYaz, gecerli };

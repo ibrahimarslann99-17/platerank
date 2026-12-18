@@ -135,6 +135,7 @@ const JS = [
     "'<div class=\"tp-kutu\"><p class=\"tp-acik\" style=\"margin:0\">' + ((P.hafta || 0) + 1) + '. hafta · günde ' + P.gunluk.kcal.toLocaleString('tr-TR') + ' kcal · ' + P.gunluk.protein + ' g protein</p>'"],
   ['>Your Stay Full Plan</h2>', '>Tok Planın</h2>'],
   ['<span>Day total</span>', '<span>Gün toplamı</span>'],
+  ['data-basla>Change my answers and rebuild</button>', 'data-basla>Cevaplarımı değiştir, planı yeniden kur</button>'],
   ['>Bookmark this page to come back to your plan. A new week is built every 7 days.</p>', '>Planına dönmek için bu sayfayı yer imlerine ekle. Her 7 günde bir yeni hafta kurulur.</p>'],
   ['<p>Loading your plan…</p>', '<p>Planın yükleniyor…</p>'],
   ['<p>Couldn\\u2019t load your plan. Refresh to try again.</p>', '<p>Planın yüklenemedi. Sayfayı yenileyip tekrar dene.</p>'],

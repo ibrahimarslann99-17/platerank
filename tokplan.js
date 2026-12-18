@@ -247,7 +247,10 @@
     if (gonderiliyor) return; gonderiliyor = true;
     var btn = anket.querySelector('[data-ileri]'); if (btn) { btn.disabled = true; btn.textContent = 'Building your plan…'; }
     var g = { dil: 'en', birim: D.birim, hedef: D.hedef, cinsiyet: D.cinsiyet, yas: D.yas, boy: D.boy, kilo: D.kilo, aktivite: D.aktivite, kalkis: D.kalkis, yatis: D.yatis, diyet: D.diyet || null, alerjen: D.alerjen, kahvalti: D.kahvalti || null, aliskanlik: aliskanlikGonder(), email: D.email, onay: true };
-    fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(g) })
+    // Plani acik olan (abone) anketi yeniden doldurursa yeni plan da dogrudan acilir
+    var h = { 'Content-Type': 'application/json' }, eski = sonPlan();
+    if (eski) { h['x-plan-id'] = eski; h['x-plan-anahtar'] = oku('pr_plan_' + eski); }
+    fetch('/api/plan', { method: 'POST', headers: h, body: JSON.stringify(g) })
       .then(function (r) { return r.json(); })
       .then(function (s) {
         gonderiliyor = false;
@@ -255,6 +258,7 @@
         if (!s.plan_id) return anketCiz("Something went wrong. Try again in a moment.");
         sakla('pr_plan_son', s.plan_id);
         history.replaceState(null, '', '/en/plan?id=' + s.plan_id);
+        if (s.anahtar) { sakla('pr_plan_' + s.plan_id, s.anahtar); return planYukle(s.plan_id); }
         izle('tp_sonuc');
         sonucCiz(s.plan_id, s);
       })
@@ -622,7 +626,8 @@
     }
     planEl.innerHTML = '<div class="tp-kutu"><p class="tp-acik" style="margin:0">Week ' + ((P.hafta || 0) + 1) + ' · ' + P.gunluk.kcal.toLocaleString('en-US') + ' kcal · ' + P.gunluk.protein + ' g protein a day</p>' +
       '<h2 class="tp-soru" style="margin-top:4px">Your Stay Full Plan</h2>' + (P.igne ? '<p class="tp-acik">Small meals, protein first. Stop when you\u2019re full, but try not to skip a meal.</p>' : '') + '<div class="tp-gunler">' + sekme + '</div>' + ic + ayarCiz() + '</div>' +
-      '<p class="tp-not">Bookmark this page to come back to your plan. A new week is built every 7 days.</p>';
+      '<p class="tp-not">Bookmark this page to come back to your plan. A new week is built every 7 days.</p>' +
+      '<p class="tp-not"><button type="button" class="tp-yeniden" data-basla>Change my answers and rebuild</button></p>';
     if (planEl.hidden) goster(planEl); // acikken yeniden cizim sayfayi basa sarmasin
   }
   planEl.addEventListener('click', function (e) {
@@ -662,9 +667,22 @@
     durumYaz();
   });
 
+  // Bu cihazda en son acilan plan. Eski kayitlarda yalnizca anahtar var (pr_plan_<id>), o da taranir.
+  var PID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  function sonPlan() {
+    var a = oku('pr_plan_acik'); if (a && PID.test(a) && oku('pr_plan_' + a)) return a;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('pr_plan_') === 0 && PID.test(k.slice(8))) return k.slice(8); } } catch (e) {}
+    return null;
+  }
+  // Ana sitede giris yapilmissa oturum jetonu: plan baska cihazda da acilsin
+  function oturum() {
+    try { var o = JSON.parse(oku('sb-hpxnektzsrdhqzwwkfau-auth-token') || 'null'); return o && o.access_token && (!o.expires_at || o.expires_at * 1000 > Date.now()) ? o.access_token : null; } catch (e) { return null; }
+  }
+
   // artan: '0' | '1' verilirse "bir pisir iki ye" ayari degisir ve hafta yeniden kurulur
   function planYukle(id, checkoutId, artan) {
     var h = {}; var a = oku('pr_plan_' + id); if (a) h['x-plan-anahtar'] = a;
+    var o = oturum(); if (o) h.Authorization = 'Bearer ' + o;
     var url = '/api/plan?id=' + encodeURIComponent(id) + (checkoutId ? '&checkout_id=' + encodeURIComponent(checkoutId) : '') + (artan ? '&artan=' + artan : '');
     planEl.innerHTML = '<div class="tp-kutu"><p>Loading your plan…</p></div>'; goster(planEl);
     fetch(url, { headers: h }).then(function (r) { return r.json(); }).then(function (s) {
@@ -672,7 +690,7 @@
       if (s.anahtar) sakla('pr_plan_' + id, s.anahtar);
       if (checkoutId) history.replaceState(null, '', '/en/plan?id=' + id);
       if (s.kilitli === false && s.gunler) {
-        P = s; planId = id;
+        P = s; planId = id; sakla('pr_plan_acik', id);
         if (artan) { secili = {}; isaret = {}; durumYaz(); } else { gun = 0; izle('tp_plan_acildi'); }
         durumOku();
         return planCiz();
@@ -689,4 +707,10 @@
   var q = new URLSearchParams(location.search);
   var id = q.get('id');
   if (id && /^[0-9a-f-]{36}$/.test(id)) planYukle(id, q.get('checkout_id'));
+  else if (sonPlan()) planYukle(sonPlan()); // adres cubugunda plan yok ama bu cihazda acilmis plan var
+  else if (oturum()) {
+    fetch('/api/plan?son=1', { headers: { Authorization: 'Bearer ' + oturum() } }).then(function (r) { return r.json(); }).then(function (s) {
+      if (s.id && s.anahtar && !giris.hidden) { sakla('pr_plan_' + s.id, s.anahtar); planYukle(s.id); }
+    }).catch(function () {});
+  }
 })();

@@ -45,6 +45,7 @@ details.tp-sss{border-bottom:1px solid var(--line);padding:10px 0}details.tp-sss
 .tp-gunler{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px;padding-bottom:4px}.tp-gunler button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.tp-gunler button.on{background:var(--forest);color:var(--lime);border-color:var(--forest)}
 .tp-toplam{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);padding-top:10px}
 .tp-ogun .alt{gap:10px}.tp-ogun .alt b{display:block;color:var(--forest);font-size:14px}.tp-ogun .alt button{white-space:nowrap}
+.tp-yeniden{background:none;border:0;padding:8px;font:inherit;color:var(--teal);text-decoration:underline;cursor:pointer}
 .tp-yer{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.tp-yer button{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 11px;font:600 13px Figtree,system-ui,sans-serif;color:var(--teal);cursor:pointer;white-space:nowrap}.tp-yer button.on{background:var(--forest);border-color:var(--forest);color:var(--lime)}
 .tp-kural{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.4;color:var(--muted)}.tp-kural b{color:var(--forest)}
 .tp-etiket{display:inline-block;font-size:12px;font-weight:600;color:var(--forest);background:var(--lime);border-radius:999px;padding:3px 10px;margin:0 0 2px}

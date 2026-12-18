@@ -17,7 +17,7 @@ const { hedefHesapla } = require('./_hedef');
 const { domuzlu } = require('./_domuz');
 const { planUret, tabakSaat } = require('./_motor');
 const { SOFRALAR } = require('./_sofralar');
-const { sorgu, kullanici, aboneMi } = require('./_supa');
+const { sorgu, kullanici, abonelikBul, abonelikYaz, gecerli } = require('./_supa');
 const { slugla } = require('./_veri');
 const EN_AD = require('./_en_adlar');
 
@@ -287,6 +287,23 @@ async function polar(yol, { method = 'GET', body } = {}) {
   return r.json();
 }
 
+// Plan icin gecerli abonelik var mi? Once kendi tablomuz. Orada yoksa webhook kacmis olabilir: Polar'a plan id ile sorulur,
+// bulunursa tabloya da yazilir. Anahtarda subscriptions:read izni yoksa loga duser, sonuc "yok" kalir.
+async function planAbonesi(userId, plan) {
+  if (await abonelikBul(userId, plan.email, plan.id)) return true;
+  if (!process.env.POLAR_ACCESS_TOKEN) return false;
+  try {
+    const l = (await polar(`/subscriptions/?limit=10&${encodeURIComponent('metadata[plan_id]')}=${plan.id}`)).items || [];
+    let var_ = false;
+    for (const a of l) {
+      if (a.metadata?.plan_id !== plan.id) continue;
+      const satir = await abonelikYaz(a);
+      if (satir && gecerli(satir)) var_ = true;
+    }
+    return var_;
+  } catch (e) { console.error('polar abonelik', e); return false; }
+}
+
 // Fiyatlar Polar'daki urunden okunur: sayfada yazan ile karttan cekilen hep ayni olsun. Turkce planda iki urunde de TL fiyati
 // varsa odeme TL acilir, yoksa dolar kalir. 0 tutar yarim kalmis form demektir, fiyat sayilmaz. Bellekte 5 dakika tutulur.
 let fiyatBellek = null;
@@ -347,11 +364,21 @@ module.exports = async function handler(req, res) {
       if (h.engel) return res.status(200).json({ engel: h.engel });
 
       g.onay = true;
+      // Abone anketi yeniden doldurduysa yeni plan da acik gelsin: eski planin anahtari ve suren abonelik yeter.
+      // Yeni plan aboneligin e-postasina baglanir, yazilan adres farkli olsa da erisim kopmaz.
+      let abone = null;
+      const eskiId = String(req.headers['x-plan-id'] || '');
+      if (UUID.test(eskiId) && anahtarDogru(eskiId, req.headers['x-plan-anahtar'])) {
+        const [eski] = await sorgu(`planlar?id=eq.${eskiId}&select=id,email`);
+        if (eski && await planAbonesi(null, eski)) abone = await abonelikBul(null, eski.email, eski.id);
+      }
+      if (abone) g.email = abone.email;
       const [kayit] = await sorgu('planlar', {
         method: 'POST',
         prefer: 'return=representation',
         body: { email: g.email.toLowerCase(), dil: g.dil === 'en' ? 'en' : 'tr', girdi: Object.fromEntries(SAKLANAN.filter((k) => g[k] !== undefined).map((k) => [k, g[k]])), hedef: h },
       });
+      if (abone) return res.status(200).json({ plan_id: kayit.id, anahtar: planAnahtari(kayit.id) });
       let on = null;
       try { on = await onizleme(kayit); } catch (e) { console.error('onizleme', e); }
       return res.status(200).json({ plan_id: kayit.id, ...ucretsiz(h), onizleme: on, yillik: !!URUN_YIL });
@@ -374,6 +401,16 @@ module.exports = async function handler(req, res) {
         .map((y) => [y.id.slice(0, 8), y.porsiyon ? `${y.ad} (${y.porsiyon})` : y.ad, y.tur]));
     }
 
+    // Giris yapmis abone baska cihazda: son planinin adresi ve anahtari
+    if (req.method === 'GET' && req.query.son) {
+      const u = await kullanici(req);
+      if (!u || !u.email) return res.status(200).json({});
+      const e = u.email.toLowerCase().replace(/"/g, '');
+      const [p] = await sorgu(`planlar?select=id,email&or=${encodeURIComponent(`(email.eq."${e}",user_id.eq.${u.id})`)}&order=created_at.desc&limit=1`);
+      if (!p || !(await planAbonesi(u.id, p))) return res.status(200).json({});
+      return res.status(200).json({ id: p.id, anahtar: planAnahtari(p.id) });
+    }
+
     if (req.method === 'GET') {
       const id = String(req.query.id || '');
       if (!UUID.test(id)) return res.status(400).json({ hata: 'id' });
@@ -394,7 +431,8 @@ module.exports = async function handler(req, res) {
             // Webhook payi 24 saat. Sonrasinda baglanti tek basina yetmez: abonelik suruyor olmali
             // (yoksa baglantiyi saklayan iptal ya da iadeden sonra da plani acabilirdi).
             const yeni = Date.now() - Date.parse(c.created_at) < 24 * 3600 * 1000;
-            erisim = yeni || await aboneMi(null, plan.email, plan.id);
+            erisim = yeni || await planAbonesi(null, plan);
+            if (yeni) await planAbonesi(null, plan); // webhook kacsa da abonelik hemen kaydolsun
             if (erisim) anahtar = planAnahtari(id);
           }
         } catch (e) { console.error('checkout', e); }
@@ -402,7 +440,7 @@ module.exports = async function handler(req, res) {
 
       // 2) Erisim anahtari + aktif abonelik
       if (!erisim && anahtarDogru(id, req.headers['x-plan-anahtar'])) {
-        erisim = await aboneMi(null, plan.email, plan.id);
+        erisim = await planAbonesi(null, plan);
       }
 
       // 3) Girisli kullanici + aktif abonelik
@@ -411,7 +449,7 @@ module.exports = async function handler(req, res) {
         const sahip = u && (u.id === plan.user_id || (u.email || '').toLowerCase() === plan.email);
         if (sahip) {
           if (!plan.user_id) await sorgu(`planlar?id=eq.${id}`, { method: 'PATCH', body: { user_id: u.id } });
-          erisim = await aboneMi(u.id, plan.email, plan.id);
+          erisim = await planAbonesi(u.id, plan);
           if (erisim) anahtar = planAnahtari(id);
         }
       }
