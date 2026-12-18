@@ -43,7 +43,6 @@ const JS = [
   ["'<li><b>Lift something 3 times a week.</b> Protein alone doesn\\u2019t keep muscle; strength training does the rest.</li>'", "'<li><b>Haftada 3 gün ağırlık çalış.</b> Kası protein tek başına korumaz; gerisini kuvvet antrenmanı yapar.</li>'"],
   ["'</ul><p class=\"tp-not\" style=\"text-align:left\">If the doctor who prescribed your shot gave you different targets, follow theirs.</p>'", "'</ul><p class=\"tp-not\" style=\"text-align:left\">İğneni yazan doktor sana farklı hedef verdiyse onunkini uygula.</p>'"],
   ["'<p class=\"tp-acik\">Small meals, protein first. Stop when you\\u2019re full, but try not to skip a meal.</p>'", "'<p class=\"tp-acik\">Küçük öğün, önce protein. Doyunca bırak ama öğün atlamamaya çalış.</p>'"],
-  ["(P.igne ? '' : ' · full ~' + saatYaz(s.toplam.tokSaat) + ' h')", "(P.igne ? '' : ' · tok ~' + saatYaz(s.toplam.tokSaat) + ' sa')"],
   ["soru: 'Your sex', acik: 'Used for your calorie estimate.'", "soru: 'Cinsiyetin', acik: 'Kalori tahmininde kullanılır.'"],
   ["'kadin', 'Female'", "'kadin', 'Kadın'"],
   ["'erkek', 'Male'", "'erkek', 'Erkek'"],

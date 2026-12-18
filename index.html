@@ -1069,6 +1069,7 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
 .tier-X .tier-label{background:var(--ink-muted);}
 /* ana sayfa: niyet kartları tuşların üstünde, açıklama kutusu yok (şerit kendini anlatıyor) */
 body.yeniev.ev .surus-alt{display:none;}
+#evtus > .evplan{margin:0 0 14px;}
 #evtus > .tk-serit{margin:0 0 12px;}
 #evtus > .tk-serit .tk-cips button{border-style:solid;background:var(--card);}
 .oner .os{flex:none;width:6px;height:22px;border-radius:3px;font-size:0;background:currentColor;}
@@ -3883,7 +3884,9 @@ function evTuslariCiz(){
   const dAlt = dk && dk.gun===duelloGun() ? EVM.duelloOynadi+(duelloSeri().seri>1 ? EVM.seriEk(duelloSeri().seri) : '')
     : d ? EVM.ikili(d.a.ad, d.b.ad) : EVM.duelloVars;
   const tus = (id, b, alt, koyu, ek)=>'<button type="button" class="etus'+(koyu?' koyu':'')+(ek?' '+ek:'')+'" data-tus="'+id+'">'+evIk(id)+'<div><b>'+b+'</b><span>'+esc(alt)+'</span></div></button>';
-  k.innerHTML = (typeof takilHtml==='function' ? takilHtml() : '')
+  // Plan kartı en üstte: mod şeridinin hemen altı, "Takıldığın yer"in üstü
+  k.innerHTML = '<a class="evplan" href="'+EVM.planUrl+'" data-tus="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><div><b>'+EVM.planB+'</b><span>'+EVM.planA+'</span></div><span class="ok">→</span></a>'
+    + (typeof takilHtml==='function' ? takilHtml() : '')
     + '<div class="evtus">'
     + tus('ara', EVM.araB, EVM.araA(ts ? ts.textContent : '800+'))
     + tus('yesem', EVM.yesemB, EVM.yesemA)
@@ -3891,7 +3894,6 @@ function evTuslariCiz(){
     + tus('bugun', EVM.bugunB, tk ? tk.yazi : bk ? EVM.bugunKcal(bk) : EVM.bugunYok, false, tk ? (tk.tok ? 'canli tok' : 'canli ac') : '')
     + tus('duello', EVM.duelloB, dAlt, true)
     + tus('meclis', EVM.meclisB, EVM.meclisA)
-    + '<a class="evplan" href="'+EVM.planUrl+'" data-tus="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><div><b>'+EVM.planB+'</b><span>'+EVM.planA+'</span></div><span class="ok">→</span></a>'
     + '</div>'
     + '<button type="button" class="link-btn ev-neden" data-tus="neden">'+EVM.neden+'</button>';
 }

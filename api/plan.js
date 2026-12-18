@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const { hedefHesapla } = require('./_hedef');
 const { domuzlu } = require('./_domuz');
 const { planUret, tabakSaat } = require('./_motor');
+const { SOFRALAR } = require('./_sofralar');
 const { sorgu, kullanici, aboneMi } = require('./_supa');
 const { slugla } = require('./_veri');
 const EN_AD = require('./_en_adlar');
@@ -144,6 +145,9 @@ function secenekler(kayit, hafta, ek = {}) {
     mutfakAgirlik: kayit.dil === 'en' ? EN_AGIRLIK : TR_AGIRLIK,
     aliskanlik: g.aliskanlik || null,
     yerel: kayit.dil !== 'en',
+    // Turkce plan hazir sofralardan kurulur; mevsim Turkiye takvimine gore
+    sofralar: kayit.dil !== 'en' ? SOFRALAR : null,
+    ay: new Date(Date.now() + 3 * 3600 * 1000).getUTCMonth() + 1,
     kalkis: g.kalkis,
     yatis: g.yatis,
     tohum: `${kayit.id}:${hafta}`,
@@ -387,8 +391,11 @@ module.exports = async function handler(req, res) {
         try {
           const c = await polar(`/checkouts/${kc}`);
           if (['succeeded', 'confirmed'].includes(c.status) && c.metadata && c.metadata.plan_id === id) {
-            erisim = true;
-            anahtar = planAnahtari(id);
+            // Webhook payi 24 saat. Sonrasinda baglanti tek basina yetmez: abonelik suruyor olmali
+            // (yoksa baglantiyi saklayan iptal ya da iadeden sonra da plani acabilirdi).
+            const yeni = Date.now() - Date.parse(c.created_at) < 24 * 3600 * 1000;
+            erisim = yeni || await aboneMi(null, plan.email, plan.id);
+            if (erisim) anahtar = planAnahtari(id);
           }
         } catch (e) { console.error('checkout', e); }
       }
@@ -423,7 +430,7 @@ module.exports = async function handler(req, res) {
       let el = {};
       try { [tarifler, el] = await Promise.all([planTarifleri(hafta.gunler, plan.dil === 'en' ? 'en' : 'tr'), planEller(hafta.gunler).catch((e) => { console.error('el', e); return {}; })]); } catch (e) { console.error('tarifler', e); }
       const boy = Number((plan.girdi || {}).boy) || null;
-      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, el, ...(boy ? { boy } : {}), ...(anahtar ? { anahtar } : {}) });
+      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, el, ...((plan.girdi || {}).diyet ? { diyet: plan.girdi.diyet } : {}), ...(boy ? { boy } : {}), ...(anahtar ? { anahtar } : {}) });
     }
 
     res.setHeader('Allow', 'GET, POST');

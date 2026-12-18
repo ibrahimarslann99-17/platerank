@@ -424,11 +424,45 @@
     var e = P && P.el && P.el[p.id]; if (!e || !EL_AD[e[0]] || p.adet) return '';
     var m = e[1] * (p.kat || 1), b = P.boy;
     if (EL_ELDEN[e[0]] && b >= 120 && b <= 230) m *= Math.max(0.75, Math.min(1.35, Math.pow(175 / b, 2)));
-    m = Math.max(0.5, Math.round(m * 2) / 2);
-    var tam = Math.floor(m), sayi = (tam ? String(tam) : '') + (m - tam >= 0.5 ? '½' : '');
+    // Elle olculenler yarima, kase/tabak/bardak gibi olculer ceyrege yuvarlanir (1¼ kase "1½" diye gorunmesin)
+    m = EL_ELDEN[e[0]] ? Math.max(0.5, Math.round(m * 2) / 2) : Math.max(0.25, Math.round(m * 4) / 4);
+    var sayi = ceyrek(m);
     var a = EL_AD[e[0]];
     return sayi + ' ' + (D.dil === 'tr' ? a[0] : (m > 1 ? a[2] : a[1]));
   }
+  // Adin sonundaki miktar parantezi atilir: "Omlet (3 yumurta)" altinda "4½ yumurta" yazmasin. Olcu zaten alt satirda.
+  function adSade(p) { return elYaz(p) ? p.ad.replace(/\s*\((?=[^)]*\d)(?:[^()]|\([^()]*\))*\)/g, '') || p.ad : p.ad; }
+
+  // ---------- sofra secenekleri (Turkce plan): evde / disarida / 10 dakikada ----------
+  var YER_AD = { ev: 'Evde', dis: 'Dışarıda', hiz: 'Hızlı', kalan: 'Dünden kalan', kendi: 'Her zamanki' };
+  function sofraMi(o) { return D.dil === 'tr' && secenekleri(o).some(function (x) { return x.yer; }); }
+  function yerCiz(g, i) {
+    var o = P.gunler[g].ogunler[i], sec = sira(g, i), gorulen = {};
+    return '<div class="tp-yer" role="group" aria-label="Neredesin?">' + secenekleri(o).map(function (x, k) {
+      // Dun aksam baska yemek secildiyse ortada kalan yemek yok
+      if (k === 0 && o.artan && sira(o.artan.gun, o.artan.ogun) !== 0) return '';
+      var ad = k === 0 && o.artan ? YER_AD.kalan : x.kendi ? YER_AD.kendi : YER_AD[x.yer] || 'Öneri';
+      gorulen[ad] = (gorulen[ad] || 0) + 1;
+      if (gorulen[ad] > 1) ad += ' ' + gorulen[ad];
+      return '<button type="button" data-yer="' + g + ':' + i + ':' + k + '" aria-pressed="' + (k === sec) + '" class="' + (k === sec ? 'on' : '') + '">' + ad + '</button>';
+    }).join('') + '</div>';
+  }
+  // Uc secenek de uymuyorsa ayni ogunun el olcusuyle kurali. Protein hedeften (175 cm'lik avuc ici ~27 g), kalan kalori
+  // pilav ya da ekmege yazilir; salata ve yag sabit. el.js'teki "Senin tabagin" ile ayni olcu.
+  function kuralCiz(o, s) {
+    if (P.diyet || !o.hedef || (o.ogun !== 'ogle' && o.ogun !== 'aksam')) return '';
+    var b = P.boy, k = b >= 120 && b <= 230 ? Math.max(0.75, Math.min(1.35, Math.pow(175 / b, 2))) : 1;
+    var yarim = function (x, enAz, enCok) { return ceyrek(Math.max(enAz, Math.min(enCok, Math.round(x * 2) / 2))); };
+    var et = yarim(o.hedef.protein / 27 * k, 0.5, 3), karb = yarim((o.hedef.kcal - o.hedef.protein * 7.5 - 180) / 200, 0.5, 3);
+    return '<p class="tp-kural"><b>Başka bir şey mi yiyeceksin?</b> ' + et + ' avuç içi et, tavuk ya da balık, ' + karb + ' yumruk pilav ya da makarna, 2 yumruk salata, 1 yemek kaşığı zeytinyağı aynı işi görür.</p>';
+  }
+  function tutarYaz(o, s, son) {
+    if (P.igne) return '';
+    var tr = D.dil === 'tr', t = saatYaz(s.toplam.tokSaat);
+    if (o.saat && !son) return '<b>' + (tr ? saat12(ekle(o.saat, s.toplam.tokSaat)) + ' civarına kadar tutar' : 'Holds you until about ' + saat12(ekle(o.saat, s.toplam.tokSaat))) + '</b>';
+    return '<b>' + (tr ? 'Yaklaşık ' + t.replace('.', ',') + ' saat tutar' : 'Full for about ' + t + ' h') + '</b>';
+  }
+
   // 2.25 -> "2¼": haftalik toplam porsiyon
   function ceyrek(x) {
     var tam = Math.floor(x + 1e-9), k = Math.round((x - tam) * 4);
@@ -466,7 +500,7 @@
   function parcaCiz(p, anahtar) {
     var img = p.gorsel ? '<img src="/img/yemek/k/' + esc(p.slug) + '.webp" alt="" width="56" height="42" loading="lazy">' : '<span class="bos"></span>';
     var t = P.tarifler ? P.tarifler[p.id] : null, acik = !!(t && acikTarif[anahtar]);
-    return '<div class="tp-parca">' + img + '<div class="ad">' + esc(p.ad) + '<small>' + esc(elYaz(p) || porsiyon(p)) + ' · ' + p.kcal + ' kcal · ' + p.protein + ' g protein</small>' +
+    return '<div class="tp-parca">' + img + '<div class="ad">' + esc(adSade(p)) + '<small>' + esc(elYaz(p) || porsiyon(p)) + ' · ' + p.kcal + ' kcal · ' + p.protein + ' g\u00a0protein</small>' +
       (t ? '<button type="button" class="tp-tarif-ac" data-tarif="' + anahtar + '" aria-expanded="' + acik + '">' + (acik ? M.tarifKapat : M.tarifAc) + '</button>' : '') + '</div></div>' +
       (acik ? tarifCiz(t) : '');
   }
@@ -476,7 +510,7 @@
     var harita = {}, dizi = [];
     P.gunler.forEach(function (g, gi) {
       g.ogunler.forEach(function (o, oi) {
-        var s = secenekleri(o)[sira(gi, oi)]; if (!s) return;
+        var s = secenekleri(o)[sira(gi, oi)]; if (!s || s.yer === 'dis') return; // disarida yenen listeye girmez
         s.parcalar.forEach(function (p) {
           var k = harita[p.id];
           if (!k) { k = harita[p.id] = { p: p, kat: 0, gunler: [] }; dizi.push(k); }
@@ -570,18 +604,19 @@
         var s = secenekler[sec];
         if (!s) return '';
         top.kcal += s.toplam.kcal; top.protein += s.toplam.protein;
-        var etiket = artanMi(gun, i) ? '<span class="tp-etiket artan">' + M.artanEtiket + '</span>' : ciftMi(gun, i) ? '<span class="tp-etiket cift">' + M.ciftEtiket + '</span>' : '';
+        var sofra = sofraMi(o);
+        var etiket = artanMi(gun, i) && !sofra ? '<span class="tp-etiket artan">' + M.artanEtiket + '</span>' : ciftMi(gun, i) ? '<span class="tp-etiket cift">' + M.ciftEtiket + '</span>' : '';
         // Kullanicinin kendi tabagi ya da ona gore oneri: oneride kendi tabagina gore kac saat daha tok tuttugu yazar
         var kendiSec = secenekler.filter(function (x) { return x.kendi; })[0];
         if (s.kendi) etiket += '<span class="tp-etiket kendi">' + (s.eksik ? M.eksikEtiket : M.kendiEtiket) + '</span>';
-        else if (kendiSec) {
+        else if (kendiSec && !sofra) {
           var fark = s.toplam.tokSaat - kendiSec.toplam.tokSaat;
           etiket += '<span class="tp-etiket oneri">' + (fark >= 0.5 && !P.igne ? M.oneriFark(saatYaz(fark)) : M.oneriEtiket) + '</span>';
         }
-        return '<div class="tp-ogun"><div class="saat">' + saat12(o.saat) + '<small>' + (OGUN[o.ogun] || '') + '</small></div><div>' + etiket +
+        return '<div class="tp-ogun"><div class="saat">' + saat12(o.saat) + '<small>' + (OGUN[o.ogun] || '') + '</small></div><div>' + (sofra && secenekler.length > 1 ? yerCiz(gun, i) : '') + etiket +
           s.parcalar.map(function (p, pi) { return parcaCiz(p, anahtar + ':' + pi); }).join('') +
-          '<div class="alt"><span>' + s.toplam.kcal + ' kcal · ' + s.toplam.protein + ' g protein' + (P.igne ? '' : ' · full ~' + saatYaz(s.toplam.tokSaat) + ' h') + '</span>' +
-          (secenekler.length > 1 ? '<button type="button" data-degis="' + anahtar + '">Swap (' + (sec + 1) + '/' + secenekler.length + ')</button>' : '') + '</div></div></div>';
+          '<div class="alt"><span>' + tutarYaz(o, s, i === g.ogunler.length - 1) + s.toplam.kcal + ' kcal · ' + s.toplam.protein + ' g protein</span>' +
+          (!sofra && secenekler.length > 1 ? '<button type="button" data-degis="' + anahtar + '">Swap (' + (sec + 1) + '/' + secenekler.length + ')</button>' : '') + '</div>' + (sofra ? kuralCiz(o, s) : '') + '</div></div>';
       }).join('');
       ic += '<div class="tp-toplam"><span>Day total</span><span>' + Math.round(top.kcal) + ' kcal · ' + Math.round(top.protein) + ' g protein</span></div>';
     }
@@ -602,6 +637,12 @@
       secili[t.dataset.degis] = (sira(Number(p[0]), Number(p[1])) + 1) % secenekleri(o).length;
       Object.keys(acikTarif).forEach(function (k) { if (k.indexOf(t.dataset.degis + ':') === 0) delete acikTarif[k]; });
       durumYaz(); return planCiz();
+    }
+    if (t.dataset.yer) {
+      var y = t.dataset.yer.split(':'), ya = y[0] + ':' + y[1];
+      secili[ya] = Number(y[2]);
+      Object.keys(acikTarif).forEach(function (k) { if (k.indexOf(ya + ':') === 0) delete acikTarif[k]; });
+      izle('tp_yer'); durumYaz(); return planCiz();
     }
     if (t.dataset.tarif) {
       acikTarif[t.dataset.tarif] = !acikTarif[t.dataset.tarif];

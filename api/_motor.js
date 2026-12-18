@@ -25,6 +25,12 @@ const KATLAR = [0.75, 1, 1.25, 1.5];
 const ISLENMIS = /protein bar|protein puding|proteinli puding|proteinli gofret|protein shake|whey/i;
 // Turkce planda (secenek.yerel) et yiyen kullaniciya Turkiye'de zor bulunan bitkisel protein urunleri gelmez
 const YABANCI_BITKISEL = /tofu|edamame|tvp|seitan|quorn|natto|tempeh|spirulina/i;
+// Balik ve sutlu urun ayni ogunde bulunmaz: ne tek yemegin icinde ne de ek/yan tabak olarak.
+// Sezar'da balik yalnizca sosta iz miktarda; sutlu sayilir, balikli sayilmaz. Kullanicinin kendi sectigi tabaga dokunulmaz.
+const BALIK_IZI = /caesar|sezar/i;
+const balikli = (y) => (y.alerjenler || []).includes('balik') && !BALIK_IZI.test(y.ad);
+const sutlu = (y) => (y.alerjenler || []).includes('sut');
+const balikSut = (ys) => ys.some(balikli) && ys.some(sutlu);
 const KCAL_TOL = 0.10;      // kalori +-%10
 const PROTEIN_ALT = 0.90;   // proteinin en az %90'i
 const TEKRAR_GUN = 3;       // ayni ana tabak 3 gun icinde tekrar etmez
@@ -105,6 +111,8 @@ function adaylar(hedef, tip, taban, ekler, yanlar, ceza, rnd, tol = KCAL_TOL, pA
       if (bps.reduce((n, x) => n + x.kcal, 0) > kMax) continue;
       for (const es of ekSecenek) {
         if (es && b.plaka && temel.some((y) => y.id === es[0].id)) continue; // tabakta zaten olan kalem ek olarak gelmez
+        const tabak = es ? temel.concat(es[0]) : temel;
+        if (es && balikSut(tabak)) continue;
         const ps = bps.slice();
         if (es) ps.push(parca(es[0], es[1], 'ek'));
         let t = topla(ps);
@@ -114,6 +122,7 @@ function adaylar(hedef, tip, taban, ekler, yanlar, ceza, rnd, tol = KCAL_TOL, pA
           let enIyi = null;
           for (const y of yanlar) {
             if (temel.some((x) => x.id === y.id)) continue;
+            if (balikSut(tabak.concat(y))) continue;
             if (y.tur === temel[0].tur) continue; // corbanin yanina corba, salatanin yanina salata yok
             // Kaloriye yakinlik + ayni mutfaktan olma + hafta icinde az tekrar
             const fark = Math.abs(y.kcal - eksik) / hedef.kcal + (y.mutfak === temel[0].mutfak ? 0 : 0.15) + yanCeza(y);
@@ -175,6 +184,8 @@ function disari(a) {
     toplam: yuvarla(a.toplam),
     // kendi: kullanicinin kendi tabagi; eksik: tabak ancak gevsek sinirla sigdi (protein ya da kalori hedefin altinda)
     ...(a.kendi ? { kendi: true } : {}), ...(a.eksik ? { eksik: true } : {}),
+    // yer: ev | dis | hiz (sofra listesinden gelen ogunlerde)
+    ...(a.yer ? { yer: a.yer } : {}), ...(a.sofra ? { sofra: a.sofra } : {}),
   };
 }
 
@@ -206,19 +217,181 @@ function saatAta(ogunler, kalkis, yatis, sabitAra) {
   });
 }
 
+// ================= Sofra plani (Turkce plan) =================
+// Yemekler tek tek eslestirilmez; api/_sofralar.js'teki hazir sofralar kullanilir. Motor yalnizca porsiyonu ve
+// saati ayarlar, haftayi cesitlendirir ve mutfak yukunu sinirlar: gunde en fazla bir tencere/firin yemegi (emek 2),
+// o da aksam; ertesi gunun oglesi mumkunse ondan kalir.
+// Her ana ogunde uc secenek: evde (ya da dunden kalan), disarida, 10 dakikada.
+const SOFRA_KCAL = 0.12;
+const SOFRA_PALT = { ana: 0.8, kahvalti: 0.6, ara: 0.4 };  // ogun basina alt sinir; acik sonraki ogunlere tasinir
+const SOFRA_BORC = 0.2;                                    // bir ogunun protein hedefi en fazla bu kadar yukselir
+
+// Sofralari yemek kayitlariyla birlestirir; diyet, alerji, mutfak ve mevsime uymayan sofra duser
+function sofraHazirla(yemekler, s) {
+  const harita = new Map(yemekler.map((y) => [y.id.slice(0, 8), y]));
+  const sonuc = [];
+  for (const sf of s.sofralar) {
+    if (sf.ay && s.ay && !sf.ay.includes(s.ay)) continue;
+    if (sf.etsiz && !s.diyet) continue;
+    if (sf.haric && (s.diyet === 'vegan' || sf.haric.some((a) => s.alerjen.includes(a)))) continue;
+    const kalemler = [];
+    let tam = true;
+    for (const [id, katlar, istege] of sf.k) {
+      const y = harita.get(id);
+      if (y && uygun(y, s)) kalemler.push({ y, katlar });
+      else if (!istege) { tam = false; break; }
+    }
+    if (!tam || !kalemler.length || balikSut(kalemler.map((k) => k.y))) continue;
+    let dizi = [[]];
+    for (const k of kalemler) dizi = dizi.flatMap((d) => k.katlar.map((kat) => [...d, [k.y, kat]]));
+    sonuc.push({
+      ...sf, anaId: kalemler[0].y.id,
+      olcekler: dizi.map((d) => {
+        const ps = d.map(([y, kat], i) => parca(y, kat, i ? 'yan' : 'ana'));
+        return { parcalar: ps, toplam: topla(ps) };
+      }),
+    });
+  }
+  return sonuc;
+}
+
+// Sofranin bu ogun hedefine en iyi oturan porsiyonu; sinira sigmazsa null
+function sofraOlcekle(sf, hedef, tol, pAlt) {
+  let en = null;
+  for (const o of sf.olcekler) {
+    const t = o.toplam;
+    const sapma = (t.kcal - hedef.kcal) / hedef.kcal, pr = t.protein / hedef.protein;
+    if (Math.abs(sapma) > tol || pr < pAlt) continue;
+    let kayip = Math.abs(sapma) * 3 + Math.max(0, sapma) * 3 + Math.max(0, 1 - pr) * 5 + Math.max(0, pr - 1.25) * 2
+      + Math.abs(o.parcalar[0].kat - 1) * 0.3;
+    if (hedef.igne) kayip += Math.max(0, (t.yag * 9) / Math.max(t.kcal, 1) - 0.35) * 6 + Math.max(0, -sapma) * 3;
+    if (!en || kayip < en.kayip) en = { parcalar: o.parcalar, toplam: t, kayip };
+  }
+  return en && { ...en, tabanId: 'sofra:' + sf.no, yer: sf.yer, sofra: sf.no, sf };
+}
+
+function sofraSec(havuz, hedef, tip, ceza, rnd, yer) {
+  // Disarida kahvaltida (simit, tost) protein dusuk kalir; yine de gercekci secenek o
+  const pAlt = tip === 'kahvalti' && yer === 'dis' ? 0.35 : SOFRA_PALT[tip];
+  // Once normal sinir; hic sofra sigmazsa kademeli gevser
+  for (const [tol, alt] of [[SOFRA_KCAL, pAlt], [0.2, pAlt * 0.8], [0.3, pAlt * 0.5]]) {
+    const l = [];
+    for (const sf of havuz) {
+      const c = ceza(sf), jitter = rnd() * 0.9;
+      if (c === Infinity) continue;
+      const a = sofraOlcekle(sf, hedef, tol, alt);
+      if (a) l.push({ ...a, skor: a.toplam.tokSaat * (hedef.igne ? 0 : 0.35) - a.kayip - c + jitter });
+    }
+    if (l.length) return l.sort((x, y) => y.skor - x.skor);
+  }
+  return [];
+}
+
+function sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul) {
+  const hepsi = sofraHazirla(yemekler, s);
+  const sonSofra = new Map(), sonAna = new Map(), sayac = new Map(); // sofra no / ana yemek -> son gun, haftalik sayi
+  const say = (a, g) => {
+    sonSofra.set(a.sofra, g); sonAna.set(a.sf.anaId, g);
+    sayac.set(a.sf.anaId, (sayac.get(a.sf.anaId) || 0) + 1);
+  };
+  const altSayac = new Map(); // secenek olarak gosterilen sofralar da haftaya dagilsin
+  let bekleyen = null;        // dun aksam pisen: { sf, gun, kaynak, kaynakSira }
+  let dunTencere = false;
+  const gunler = [];
+  for (let g = 0; g < s.gun; g++) {
+    const ogunler = [];
+    let borc = 0, tencere = false;
+    const gunAna = new Set();
+    hedef.ogunler.forEach((ohHam, sira) => {
+      const tip = ogunTipi(ohHam.ogun), tur = tip === 'ogle' || tip === 'aksam' ? 'ana' : tip;
+      const oh = { ...ohHam, protein: ohHam.protein + Math.min(borc, ohHam.protein * SOFRA_BORC), igne: !!hedef.igne };
+      const ara = tur === 'ana' ? 3 : 2; // ana yemek 3, kahvalti ve ara ogun 2 gun icinde tekrar etmez
+      const ceza = (sf) => {
+        if (tur === 'ana' && gunAna.has(sf.anaId)) return Infinity;
+        const a = sonSofra.get(sf.no), b = sonAna.get(sf.anaId);
+        if (a !== undefined && g - a < ara) return Infinity;
+        if (tur === 'ana' && b !== undefined && g - b < 2) return Infinity;
+        let c = (sayac.get(sf.anaId) || 0) * (tur === 'ana' ? 0.9 : 0.5) + (altSayac.get(sf.no) || 0) * 0.5;
+        if (tip === 'aksam') c += sf.emek === 2 ? (dunTencere ? 1.2 : -0.6) : 0; // gun asiri tencere, arada tava
+        return c;
+      };
+      const havuz = (yer) => hepsi.filter((sf) => sf.tip === tur && (!yer || sf.yer === yer));
+      const liste = (yer) => {
+        let h = havuz(yer);
+        // Tencere yemegi ogle icin yeni pismez
+        if (yer === 'ev' && tip === 'ogle') h = h.filter((sf) => sf.emek < 2);
+        return sofraSec(h, oh, tur, ceza, rnd, yer);
+      };
+      const kendi = kendiBul(tip, oh);
+      const kendiSecili = !!kendi && !kendi.eksik && kendiGunu(tip, g);
+      let kalan = null;
+      if (tip === 'ogle' && bekleyen && bekleyen.gun === g && !kendiSecili) {
+        kalan = sofraOlcekle(bekleyen.sf, oh, 0.15, 0.7) || sofraOlcekle(bekleyen.sf, oh, 0.25, 0.5);
+      }
+      let secim = null;
+      const alt = [];
+      if (tur === 'ara') {
+        const l = liste(null);
+        secim = l[0] || null;
+        for (const x of l.slice(1)) { if (alt.length >= 2) break; if (x.sf.anaId !== secim.sf.anaId && !alt.some((y) => y.sf.anaId === x.sf.anaId)) alt.push(x); }
+      } else {
+        const ev = liste('ev')[0] || null;
+        if (kendiSecili) { secim = kendi; if (ev) alt.push(ev); }
+        else if (kalan) { secim = { ...kalan }; if (ev) alt.push(ev); }
+        else secim = ev;
+        // Disarida ve hizli: ayni ana yemek iki secenekte birden gorunmesin
+        for (const yer of ['dis', 'hiz']) {
+          const var_ = new Set([secim, ...alt].filter((x) => x && x.sf).map((x) => x.sf.anaId));
+          const x = liste(yer).find((y) => !var_.has(y.sf.anaId));
+          if (x) { if (secim) alt.push(x); else secim = x; }
+        }
+        if (kendi && secim !== kendi) alt.push(kendi);
+      }
+      if (!secim) {
+        // Bu diyete uyan sofra yok (ornegin vegan): yemekleri eslestiren eski yol
+        const y = yedekBul(tip, oh, g);
+        if (!y.length) { ogunler.push({ ogun: ohHam.ogun, hedef: ohHam, secim: null, alternatifler: [] }); return; }
+        secim = y[0]; alt.unshift(...y.slice(1));
+      }
+      if (secim.sf) { say(secim, g); if (tur === 'ana') gunAna.add(secim.sf.anaId); }
+      for (const x of alt) if (x.sf) altSayac.set(x.sofra, (altSayac.get(x.sofra) || 0) + 1);
+      borc = Math.max(0, borc + ohHam.protein - secim.toplam.protein);
+      const kayit = { ogun: ohHam.ogun, hedef: ohHam, secim: disari(secim), alternatifler: alt.map(disari) };
+      if (kalan && secim.sofra === kalan.sofra) {
+        kayit.artan = { gun: g - 1, ogun: bekleyen.kaynakSira };
+        bekleyen.kaynak.cift = { gun: g, ogun: sira };
+      }
+      if (tip === 'ogle') bekleyen = null;
+      if (tip === 'aksam') {
+        tencere = !!(secim.sf && secim.sf.emek === 2);
+        if (s.artan && secim.sf && secim.sf.artan && g < s.gun - 1) bekleyen = { sf: secim.sf, gun: g + 1, kaynak: kayit, kaynakSira: sira };
+      }
+      ogunler.push(kayit);
+    });
+    dunTencere = tencere;
+    saatAta(ogunler, s.kalkis, s.yatis, hedef.igne ? 210 : 0);
+    const t = { kcal: 0, protein: 0, yag: 0, lif: 0, karbonhidrat: 0 };
+    for (const o of ogunler) if (o.secim) for (const k in t) t[k] += o.secim.toplam[k];
+    gunler.push({ gun: g + 1, ogunler, toplam: t });
+  }
+  return { gunler };
+}
+
 // Ana giris
 // hedef: hedefHesapla() ciktisi; yemekler: [{id,ad,tur,mutfak,kcal,protein,yag,lif,karbonhidrat,doyuruculuk,alerjenler[],diyet[]}]
 // secenek: { diyet: 'vegan'|'vejetaryen'|null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {kod: 0..1}, tohum: 'plan-id', gun: 7 }
 function planUret(hedef, yemekler, secenek = {}) {
-  const s = { diyet: null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {}, tohum: 'tok', gun: 7, artan: false, cokPisen: [], aliskanlik: null, ...secenek };
+  const s = { diyet: null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {}, tohum: 'tok', gun: 7, artan: false, cokPisen: [], aliskanlik: null, sofralar: null, ay: null, ...secenek };
   // Et yiyen kullaniciya ozel urunler (TVP, Quorn, natto vb.) daha seyrek gelsin
   if (!s.diyet && s.mutfakAgirlik.veg === undefined) s.mutfakAgirlik = { ...s.mutfakAgirlik, veg: 0.6 };
   const rnd = tohumla(s.tohum);
   const liste = yemekler.filter((y) => uygun(y, s) && y.tur !== 'tatli' && y.tur !== 'icecek' || (EKLER[y.id.slice(0, 8)] && uygun(y, s)))
     .filter((y) => !(s.yerel && !s.diyet && YABANCI_BITKISEL.test(y.ad)));
+  // Hem balik hem sut iceren tek yemekler (ton balikli sandvic, karides guvec) onerilmez; kullanicinin kendi tabaginda kalabilir
+  const oneri = liste.filter((y) => !balikSut([y]));
   const ekIdler = new Set(Object.keys(EKLER));
   const ekY = liste.filter((y) => ekIdler.has(y.id.slice(0, 8)));
-  const yanlar = liste.filter((y) => (y.tur === 'salata' || y.tur === 'corba') && y.kcal <= 300);
+  const yanlar = oneri.filter((y) => (y.tur === 'salata' || y.tur === 'corba') && y.kcal <= 300);
 
   const sonKullanim = new Map(); // tabanId -> gun
   const ekSayac = new Map();     // ek id -> haftadaki kullanim
@@ -238,6 +411,40 @@ function planUret(hedef, yemekler, secenek = {}) {
   // cokPisen: tarifi 2+ porsiyon cikan yemeklerin id'lerinin ilk 8 hanesi (api/plan.js tarifler tablosundan verir)
   const cokPisen = new Set(s.cokPisen || []);
   const ikiOgunluk = (y) => s.artan && (y.tur === 'ana' || y.tur === 'corba') && cokPisen.has(y.id.slice(0, 8));
+
+  if (s.sofralar) {
+    const sifir = () => 0;
+    // Kullanicinin kendi tabagi: yanina yalnizca her evde bulunan kalemler (alis 0) ve Turk corba/salatasi gelir
+    const sadeEk = (tip) => ekY.filter((y) => EKLER[y.id.slice(0, 8)].yer.includes(tip) && !EKLER[y.id.slice(0, 8)].alis)
+      .map((y) => ({ y, katlar: EKLER[y.id.slice(0, 8)].katlar.filter((k) => k <= 2), ceza: 0 }));
+    const trYan = yanlar.filter((y) => y.mutfak === 'tr');
+    const kendiBul = (tip, oh) => {
+      if (!plaka[tip]) return null;
+      for (const [tol, alt, eksik] of [[KCAL_TOL, PROTEIN_ALT], [0.15, 0.8], [0.3, 0.5, true]]) {
+        const k = adaylar(oh, tip, [plaka[tip]], sadeEk(tip), trYan, sifir, rnd, tol, alt, sifir);
+        if (k.length) return { ...k[0], kendi: true, ...(eksik ? { eksik } : {}) };
+      }
+      return null;
+    };
+    const yedekBul = (tip, oh, g) => {
+      const ekler = ekY.filter((y) => EKLER[y.id.slice(0, 8)].yer.includes(tip)).map((y) => ({ y, katlar: EKLER[y.id.slice(0, 8)].katlar.filter((k) => k <= 2), ceza: EKLER[y.id.slice(0, 8)].alis }));
+      const ceza = (b) => {
+        const son = sonKullanim.get(b.id), w = s.mutfakAgirlik[b.mutfak];
+        return son !== undefined && g - son < TEKRAR_GUN ? Infinity : (son !== undefined ? 0.3 : 0) + (w !== undefined ? (1 - w) * 0.8 : 0);
+      };
+      let a = [];
+      for (const [gevsek, tol, alt] of [[false, KCAL_TOL, PROTEIN_ALT], [true, 0.15, 0.8], [true, 0.3, 0.5]]) {
+        a = adaylar(oh, tip, tabanHavuz(tip, oneri, ekIdler, gevsek), ekler, yanlar, ceza, rnd, tol, alt, yanCeza);
+        if (a.length) break;
+      }
+      const sonuc = [], goruldu = new Set();
+      for (const x of a) { if (sonuc.length >= 3) break; if (!goruldu.has(x.tabanId)) { goruldu.add(x.tabanId); sonuc.push(x); } }
+      if (sonuc[0]) sonKullanim.set(sonuc[0].tabanId, g);
+      return sonuc;
+    };
+    return sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul);
+  }
+
   let bekleyen = null; // dun aksam pisen, bugun ogleye kalan: { y, gun, kaynak (aksam ogunu), kaynakSira }
   const gunler = [];
   for (let g = 0; g < s.gun; g++) {
@@ -289,9 +496,9 @@ function planUret(hedef, yemekler, secenek = {}) {
         if (k.length) kalan = k[0];
       }
       // Bulamazsa kademeli gevset: once havuz, sonra tolerans
-      let a = adaylar(oh, tip, tabanHavuz(tip, liste, ekIdler, false), ekler, yanlar, ceza, rnd, KCAL_TOL, PROTEIN_ALT, yanCeza);
-      if (!a.length) a = adaylar(oh, tip, tabanHavuz(tip, liste, ekIdler, true), ekler, yanlar, ceza, rnd, KCAL_TOL, PROTEIN_ALT, yanCeza);
-      if (!a.length) a = adaylar(oh, tip, tabanHavuz(tip, liste, ekIdler, true), ekler, yanlar, ceza, rnd, 0.15, 0.8, yanCeza);
+      let a = adaylar(oh, tip, tabanHavuz(tip, oneri, ekIdler, false), ekler, yanlar, ceza, rnd, KCAL_TOL, PROTEIN_ALT, yanCeza);
+      if (!a.length) a = adaylar(oh, tip, tabanHavuz(tip, oneri, ekIdler, true), ekler, yanlar, ceza, rnd, KCAL_TOL, PROTEIN_ALT, yanCeza);
+      if (!a.length) a = adaylar(oh, tip, tabanHavuz(tip, oneri, ekIdler, true), ekler, yanlar, ceza, rnd, 0.15, 0.8, yanCeza);
       if (kendiSecili) kalan = null; // kendi gununde dunden kalan yerine kullanicinin tabagi
       if (!a.length && !kalan && !kendi) { ogunler.push({ ogun: oh.ogun, hedef: ohHam, secim: null, alternatifler: [] }); continue; }
       const secim = kendiSecili ? kendi : (kalan || a[0] || kendi);
