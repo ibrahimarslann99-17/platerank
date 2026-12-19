@@ -39,67 +39,50 @@
     return '<div class="tp-birim" role="group" aria-label="Units"><button type="button" data-birim="imperial" class="' + (D.birim === 'imperial' ? 'on' : '') + '">ft, lb</button><button type="button" data-birim="metrik" class="' + (D.birim === 'metrik' ? 'on' : '') + '">cm, kg</button></div>';
   }
 
-  // ---------- "normalde ne yersin": siteden yemek secimi ----------
-  // Kullanicinin sectikleri planin sifir noktasidir (api/_motor.js aliskanlik). Metinler tek tabloda; Turkce sayfa satir satir cevirir.
+  // ---------- "genelde ne yersin": genel gidalar, istendigi kadar ----------
+  // Gruplarin karsiligi api/_gruplar.js'te; plan agirlikla secilenlerden kurulur. Adlar iki dilde burada, ceviri tablosuna satir gerekmez.
   var A = {
     soru: 'What do you usually eat?',
-    acik: 'Pick up to 3 foods per meal that you eat together. Your plan starts from these and suggests more filling swaps.',
-    ogunKahvalti: 'Breakfast',
-    ogunOgle: 'Lunch',
-    ogunAksam: 'Dinner',
-    ara: 'Search foods, e.g. oatmeal',
+    acik: 'Tap everything you eat often, as many as you like. Your plan leans on these.',
+    ogunKahvalti: 'At breakfast',
+    ogunAna: 'At lunch and dinner',
     atla: 'I skip breakfast',
-    yok: 'No match. Try a shorter word.',
-    yukleniyor: 'Loading foods…',
-    bos: 'Leave a meal empty and we will pick it for you.'
+    bos: 'Not sure? Leave it empty and we will pick for you.'
   };
-  var AL_OGUN = [['kahvalti', A.ogunKahvalti], ['ogle', A.ogunOgle], ['aksam', A.ogunAksam]];
-  D.aliskanlik = { kahvalti: [], ogle: [], aksam: [] };
-  var YEMEK = null, yemekIstendi = false;
-  var HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u', 'é': 'e', 'è': 'e', 'ê': 'e', 'ñ': 'n', 'á': 'a', 'í': 'i', 'ó': 'o', 'ú': 'u' };
-  // Arama icin sade yazim: kucuk harf, Turkce ve aksanli harfler duz karsiligina, gerisi bosluk
-  function sade(s) {
-    return String(s).replace(/İ/g, 'i').toLowerCase().replace(/[^a-z0-9 ]/g, function (c) { return HARF[c] !== undefined ? HARF[c] : ' '; }).replace(/ +/g, ' ').trim();
+  var GRUP_AD = {
+    yumurta: ['Yumurta', 'Eggs'], peynir: ['Peynir', 'Cheese'], ekmek: ['Ekmek', 'Bread'], yogurt: ['Yoğurt', 'Yogurt'], sut: ['Süt', 'Milk'],
+    yulaf: ['Yulaf, gevrek', 'Oats, cereal'], meyve: ['Meyve', 'Fruit'], kuruyemis: ['Kuruyemiş', 'Nuts'], hamur: ['Simit, poğaça, börek', 'Pastries, pancakes'],
+    tavuk: ['Tavuk', 'Chicken'], et: ['Et', 'Meat'], balik: ['Balık', 'Fish'], baklagil: ['Fasulye, mercimek', 'Beans, lentils'], pilav: ['Pilav', 'Rice'],
+    makarna: ['Makarna', 'Pasta'], patates: ['Patates', 'Potatoes'], salata: ['Salata', 'Salad'], sebze: ['Sebze yemeği', 'Vegetables'], corba: ['Çorba', 'Soup']
+  };
+  var GRUPLAR = {
+    sevKahvalti: ['yumurta', 'peynir', 'ekmek', 'yogurt', 'sut', 'yulaf', 'meyve', 'kuruyemis', 'et', 'hamur'],
+    sevAna: ['tavuk', 'et', 'balik', 'baklagil', 'yumurta', 'pilav', 'makarna', 'patates', 'ekmek', 'salata', 'sebze', 'corba', 'yogurt', 'peynir']
+  };
+  // Bir onceki adimda cikarilan gidalar burada sorulmaz
+  var GRUP_ALERJEN = { yumurta: 'yumurta', peynir: 'sut', yogurt: 'sut', sut: 'sut', balik: 'balik', baklagil: 'baklagil', kuruyemis: 'kuruyemis', ekmek: 'gluten', makarna: 'gluten', hamur: 'gluten' };
+  var GRUP_ETLI = { tavuk: 1, et: 1, balik: 1 }, GRUP_HAYVANSAL = { yumurta: 1, peynir: 1, yogurt: 1, sut: 1 };
+  D.sevKahvalti = []; D.sevAna = [];
+  function grupUygun(k) {
+    return D.alerjen.indexOf(GRUP_ALERJEN[k]) < 0 && !(D.diyet && GRUP_ETLI[k]) && !(D.diyet === 'vegan' && GRUP_HAYVANSAL[k]);
   }
-  function yemekYukle() {
-    if (YEMEK || yemekIstendi) return; yemekIstendi = true;
-    fetch('/api/plan?liste=' + D.dil).then(function (r) { return r.json(); }).then(function (l) {
-      if (!Array.isArray(l)) { yemekIstendi = false; return; }
-      YEMEK = l.map(function (x) { return { i: x[0], a: x[1], s: sade(x[1]) }; });
-      var y = anket.querySelector('.tp-al-yuk'); if (y) y.parentNode.removeChild(y);
-    }).catch(function () { yemekIstendi = false; });
+  function sevilenCiz() {
+    var blok = function (alan, baslik, son) {
+      return '<div class="tp-al"><h3>' + baslik + '</h3><div class="tp-cips" data-cok="' + alan + '">' + GRUPLAR[alan].filter(grupUygun).map(function (k) {
+        var on = D[alan].indexOf(k) >= 0;
+        return '<button type="button" data-v="' + k + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + GRUP_AD[k][D.dil === 'tr' ? 0 : 1] + '</button>';
+      }).join('') + (son || '') + '</div></div>';
+    };
+    var atla = D.kahvalti === 'atla';
+    return blok('sevKahvalti', A.ogunKahvalti, '<button type="button" data-atla aria-pressed="' + atla + '" class="' + (atla ? 'on' : '') + '">' + A.atla + '</button>') +
+      blok('sevAna', A.ogunAna) + '<p class="tp-acik">' + A.bos + '</p>';
   }
-  function yemekAra(q, tip) {
-    var k = sade(q).split(' ').filter(Boolean); if (!k.length || !YEMEK) return [];
-    var secili = D.aliskanlik[tip].map(function (x) { return x.i; });
-    var bulunan = YEMEK.filter(function (y) { return secili.indexOf(y.i) < 0 && k.every(function (w) { return y.s.indexOf(w) >= 0; }); });
-    // Once aranan kelimeleri tam kelime olarak iceren ("peynir" icin "beyaz peynir", "peynirli" degil), sonra adla baslayan, sonra kisa ad
-    var tam = function (y) { return k.every(function (w) { return (' ' + y.s + ' ').indexOf(' ' + w + ' ') >= 0; }) ? 1 : 0; };
-    bulunan.sort(function (a, b) { return tam(b) - tam(a) || (b.s.indexOf(k[0]) === 0) - (a.s.indexOf(k[0]) === 0) || a.s.length - b.s.length; });
-    return bulunan.slice(0, 6);
-  }
-  function aliskanlikCiz() {
-    yemekYukle();
-    return AL_OGUN.map(function (o) {
-      var tip = o[0], sec = D.aliskanlik[tip], atla = tip === 'kahvalti' && D.kahvalti === 'atla';
-      return '<div class="tp-al"><h3>' + o[1] + '</h3>' +
-        (sec.length ? '<div class="tp-cips">' + sec.map(function (x) { return '<button type="button" class="on" data-cikar="' + tip + ':' + x.i + '">' + esc(x.a) + ' ×</button>'; }).join('') + '</div>' : '') +
-        (sec.length < 3 && !atla ? '<div class="tp-alan"><input type="search" data-ara="' + tip + '" placeholder="' + A.ara + '" autocomplete="off" enterkeyhint="search"></div><div class="tp-al-son" data-sonuc="' + tip + '"></div>' : '') +
-        (tip === 'kahvalti' && !sec.length ? '<div class="tp-cips"><button type="button" data-atla class="' + (atla ? 'on' : '') + '">' + A.atla + '</button></div>' : '') + '</div>';
-    }).join('') + '<p class="tp-acik">' + (YEMEK ? '' : '<span class="tp-al-yuk">' + A.yukleniyor + ' </span>') + A.bos + '</p>';
-  }
-  function aliskanlikGonder() {
-    var o = {};
-    AL_OGUN.forEach(function (x) { if (D.aliskanlik[x[0]].length) o[x[0]] = D.aliskanlik[x[0]].map(function (y) { return y.i; }); });
+  function sevilenGonder() {
+    var o = {}, k = D.sevKahvalti.filter(grupUygun), a = D.sevAna.filter(grupUygun);
+    if (k.length) o.kahvalti = k;
+    if (a.length) o.ana = a;
     return o;
   }
-  anket.addEventListener('input', function (e) {
-    var tip = e.target.dataset && e.target.dataset.ara; if (!tip) return;
-    var kutu = anket.querySelector('[data-sonuc="' + tip + '"]'); if (!kutu) return;
-    var l = yemekAra(e.target.value, tip);
-    kutu.innerHTML = l.length ? l.map(function (y) { return '<button type="button" data-ekle="' + tip + ':' + y.i + '">' + esc(y.a) + '</button>'; }).join('')
-      : (YEMEK && sade(e.target.value).length >= 2 ? '<p class="tp-acik">' + A.yok + '</p>' : '');
-  });
 
   var ADIMLAR = [
     { k: 'hedef', soru: "What's your goal?", ciz: function () {
@@ -158,8 +141,8 @@
       return '<div class="tp-cips" data-tek="diyet">' + [['yok', 'No restriction'], ['vejetaryen', 'Vegetarian'], ['vegan', 'Vegan']].map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + (d === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<p class="tp-acik">Leave out</p><div class="tp-cips" data-cok="alerjen">' + cips.map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + (D.alerjen.indexOf(x[0]) >= 0 ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
     }, al: function () { return null; } },
-    { k: 'aliskanlik', soru: A.soru, acik: A.acik, giris: true, odakYok: true, ciz: function () { return aliskanlikCiz(); }, al: function () {
-      izle('tp_aliskanlik', { ogun: Object.keys(aliskanlikGonder()).length });
+    { k: 'sevilen', soru: A.soru, acik: A.acik, giris: true, ciz: function () { return sevilenCiz(); }, al: function () {
+      izle('tp_sevilen', { kahvalti: D.sevKahvalti.length, ana: D.sevAna.length });
       return null;
     } },
     { k: 'email', soru: 'Where should we send your plan?', giris: true, son: true, ciz: function () {
@@ -183,7 +166,7 @@
       a.ciz() + '<div class="tp-hata" role="alert">' + (hata ? esc(hata) : '') + '</div>' +
       (a.giris ? '<button type="button" class="tp-cta" data-ileri>' + (a.son ? 'See my targets' : 'Continue') + '</button>' : '');
     var ilk = anket.querySelector('input');
-    if (ilk && a.giris && !a.odakYok) ilk.focus();
+    if (ilk && a.giris) ilk.focus();
   }
 
   function ileri() {
@@ -204,29 +187,15 @@
       var a = ADIMLAR[adim]; if (a.al) a.al(); // girileni kaybetme
       D.birim = t.dataset.birim; return anketCiz();
     }
-    if (t.dataset.ekle) {
-      var ek = t.dataset.ekle.split(':'), bulunan = (YEMEK || []).filter(function (x) { return x.i === ek[1]; })[0];
-      if (bulunan && D.aliskanlik[ek[0]].length < 3) { D.aliskanlik[ek[0]].push({ i: bulunan.i, a: bulunan.a }); if (ek[0] === 'kahvalti') D.kahvalti = null; }
-      anketCiz();
-      var sonraki = anket.querySelector('[data-ara="' + ek[0] + '"]'); if (sonraki) sonraki.focus();
-      return;
-    }
-    if (t.dataset.cikar) {
-      var ck = t.dataset.cikar.split(':');
-      D.aliskanlik[ck[0]] = D.aliskanlik[ck[0]].filter(function (x) { return x.i !== ck[1]; });
-      return anketCiz();
-    }
-    if (t.hasAttribute('data-atla')) { D.kahvalti = D.kahvalti === 'atla' ? null : 'atla'; return anketCiz(); }
+    if (t.hasAttribute('data-atla')) { D.kahvalti = D.kahvalti === 'atla' ? null : 'atla'; if (D.kahvalti) D.sevKahvalti = []; return anketCiz(); }
     var tek = t.parentElement.dataset.tek, cok = t.parentElement.dataset.cok;
     if (tek) { D[tek] = t.dataset.v === 'yok' ? null : t.dataset.v; return anketCiz(); }
-    if (cok) { var i = D[cok].indexOf(t.dataset.v); if (i >= 0) D[cok].splice(i, 1); else D[cok].push(t.dataset.v); return anketCiz(); }
+    if (cok) { var i = D[cok].indexOf(t.dataset.v); if (i >= 0) D[cok].splice(i, 1); else D[cok].push(t.dataset.v); if (cok === 'sevKahvalti') D.kahvalti = null; return anketCiz(); }
     if (t.dataset.k) { D[t.dataset.k] = t.dataset.v; setTimeout(ileri, 120); anketCiz(); }
   });
   anket.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
     e.preventDefault();
-    // Yemek aramasinda Enter ilk sonucu secer, adimi gecmez
-    if (e.target.dataset.ara) { var ilkSonuc = anket.querySelector('[data-sonuc="' + e.target.dataset.ara + '"] [data-ekle]'); if (ilkSonuc) ilkSonuc.click(); return; }
     ileri();
   });
 
@@ -246,7 +215,7 @@
   function gonder() {
     if (gonderiliyor) return; gonderiliyor = true;
     var btn = anket.querySelector('[data-ileri]'); if (btn) { btn.disabled = true; btn.textContent = 'Building your plan…'; }
-    var g = { dil: 'en', birim: D.birim, hedef: D.hedef, cinsiyet: D.cinsiyet, yas: D.yas, boy: D.boy, kilo: D.kilo, aktivite: D.aktivite, kalkis: D.kalkis, yatis: D.yatis, diyet: D.diyet || null, alerjen: D.alerjen, kahvalti: D.kahvalti || null, aliskanlik: aliskanlikGonder(), email: D.email, onay: true };
+    var g = { dil: 'en', birim: D.birim, hedef: D.hedef, cinsiyet: D.cinsiyet, yas: D.yas, boy: D.boy, kilo: D.kilo, aktivite: D.aktivite, kalkis: D.kalkis, yatis: D.yatis, diyet: D.diyet || null, alerjen: D.alerjen, kahvalti: D.kahvalti || null, sevilen: sevilenGonder(), email: D.email, onay: true };
     // Plani acik olan (abone) anketi yeniden doldurursa yeni plan da dogrudan acilir
     var h = { 'Content-Type': 'application/json' }, eski = sonPlan();
     if (eski) { h['x-plan-id'] = eski; h['x-plan-anahtar'] = oku('pr_plan_' + eski); }
@@ -403,7 +372,7 @@
     eksikEtiket: 'Your usual: short of your protein target',
     oneriEtiket: 'Suggestion',
     oneriFark: function (s) { return 'Suggestion: full about ' + s + ' h longer'; },
-    kendiBaslik: function (a, b) { return 'Your usual breakfast runs out around ' + a + '. Tuned to your targets, it lasts until ' + b + '.'; },
+    kendiBaslik: function (a, b) { return 'Your usual breakfast runs out around ' + a + '. Ours lasts until ' + b + '.'; },
     kismi: function (k) { return 'About ' + k + ' of the recipe is enough.'; },
     carp: function (k) { return 'Multiply the amounts by ' + k + '.'; }
   };
@@ -702,7 +671,15 @@
 
   // ---------- baslangic ----------
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-basla]')) { adim = 0; izle('tp_basla'); anketCiz(); goster(anket); }
+    if (e.target.closest('[data-basla]')) {
+      // Plandan gelindiyse eski cevaplar dolu acilir, yalnizca degisecek olan degistirilir
+      var c = P && P.cevap;
+      if (c) {
+        ['hedef', 'cinsiyet', 'yas', 'boy', 'kilo', 'aktivite', 'kalkis', 'yatis', 'birim'].forEach(function (k) { if (c[k] != null) D[k] = c[k]; });
+        D.diyet = c.diyet || null; D.alerjen = (c.alerjen || []).slice(); D.kahvalti = c.kahvalti || null;
+        D.sevKahvalti = ((c.sevilen || {}).kahvalti || []).slice(); D.sevAna = ((c.sevilen || {}).ana || []).slice();
+      }
+      adim = 0; izle('tp_basla'); anketCiz(); goster(anket); }
   });
   var q = new URLSearchParams(location.search);
   var id = q.get('id');

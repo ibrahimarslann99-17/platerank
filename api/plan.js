@@ -17,6 +17,7 @@ const { hedefHesapla } = require('./_hedef');
 const { domuzlu } = require('./_domuz');
 const { planUret, tabakSaat } = require('./_motor');
 const { SOFRALAR } = require('./_sofralar');
+const { GRUP_KAHVALTI, GRUP_ANA, TIPIK_PORSIYON, gruplar } = require('./_gruplar');
 const { sorgu, kullanici, abonelikBul, abonelikYaz, gecerli } = require('./_supa');
 const { slugla } = require('./_veri');
 const EN_AD = require('./_en_adlar');
@@ -33,8 +34,10 @@ const URUN_YIL = process.env.POLAR_PRODUCT_ID_YIL || '';
 
 const ZORUNLU = ['boy', 'kilo', 'yas', 'cinsiyet', 'aktivite', 'hedef', 'kalkis', 'yatis', 'email'];
 // Veritabanina yalnizca bunlar yazilir. Saglik kapisi cevaplari (hamile, kronikHastalik) asla saklanmaz.
-const SAKLANAN = ['boy', 'kilo', 'yas', 'cinsiyet', 'aktivite', 'hedef', 'kalkis', 'yatis', 'ogunSayisi', 'kahvalti', 'aliskanlik', 'dil', 'diyet', 'alerjen', 'mutfakHaric', 'birim', 'onay'];
-// "Normalde ne yersin": ogun basina en fazla 3 yemek (id'nin ilk 8 hanesi). Motor bunlari sifir noktasi alir.
+const SAKLANAN = ['boy', 'kilo', 'yas', 'cinsiyet', 'aktivite', 'hedef', 'kalkis', 'yatis', 'ogunSayisi', 'kahvalti', 'aliskanlik', 'sevilen', 'dil', 'diyet', 'alerjen', 'mutfakHaric', 'birim', 'onay'];
+// "Genelde ne yersin": sevilen = { kahvalti: [grup], ana: [grup] }, istendigi kadar genel gida (api/_gruplar.js).
+const SEVILEN = { kahvalti: GRUP_KAHVALTI, ana: GRUP_ANA };
+// Eski anketin alani (ogun basina 3 yemek id'si); yalnizca onunla kurulmus planlar icin duruyor.
 const ALISKANLIK_OGUN = ['kahvalti', 'ogle', 'aksam'];
 const ID8 = /^[0-9a-f]{8}$/;
 const ALERJENLER = ['et', 'balik', 'sut', 'yumurta', 'gluten', 'kuruyemis', 'soya', 'baklagil'];
@@ -89,6 +92,11 @@ function dogrula(g) {
       if (!ALISKANLIK_OGUN.includes(k) || !Array.isArray(a[k]) || a[k].length > 3 || !a[k].every((x) => typeof x === 'string' && ID8.test(x))) return 'aliskanlik';
     }
   }
+  if (g.sevilen != null) {
+    const a = g.sevilen;
+    if (typeof a !== 'object' || Array.isArray(a)) return 'sevilen';
+    for (const k of Object.keys(a)) if (!Object.hasOwn(SEVILEN, k) || !Array.isArray(a[k]) || a[k].length > SEVILEN[k].length || !a[k].every((x) => SEVILEN[k].includes(x))) return 'sevilen';
+  }
   if (g.birim != null && !['metrik', 'imperial'].includes(g.birim)) return 'birim';
   // Saglikla iliskili veri (boy, kilo) acik riza olmadan islenmez
   if (g.onay !== true) return 'onay';
@@ -118,7 +126,7 @@ async function yemekleriCek(dil) {
     // Türkçe planda domuz ürünlü yemek yok (DOMUZ_AD 'sosis' de yakalar; dana sosisli Türk yemeği eklenirse listeye istisna gerekir)
     if (dil !== 'en' && domuzlu(y)) continue;
     const slug = slugla(y.ad);
-    const z = { ...y, slug, gorsel: GORSELLER.has(slug) };
+    const z = { ...y, slug, gorsel: GORSELLER.has(slug), grup: gruplar(y) };
     if (dil === 'en') {
       const en = EN_AD[y.id.slice(0, 8)];
       if (!en) continue;
@@ -144,6 +152,7 @@ function secenekler(kayit, hafta, ek = {}) {
     mutfakHaric: g.mutfakHaric || [],
     mutfakAgirlik: kayit.dil === 'en' ? EN_AGIRLIK : TR_AGIRLIK,
     aliskanlik: g.aliskanlik || null,
+    sevilen: g.sevilen || null,
     yerel: kayit.dil !== 'en',
     // Turkce plan hazir sofralardan kurulur; mevsim Turkiye takvimine gore
     sofralar: kayit.dil !== 'en' ? SOFRALAR : null,
@@ -209,6 +218,13 @@ async function planTarifleri(gunler, dil) {
   return sonuc;
 }
 
+// Plani acik olan anketi yeniden acinca eski cevaplari dolu gelsin. E-posta ve riza gitmez, yeniden sorulur.
+function cevaplar(girdi) {
+  const g = girdi || {}, o = {};
+  for (const k of ['boy', 'kilo', 'yas', 'cinsiyet', 'aktivite', 'hedef', 'kalkis', 'yatis', 'kahvalti', 'sevilen', 'diyet', 'alerjen', 'birim']) if (g[k] != null) o[k] = g[k];
+  return o;
+}
+
 function artanAcik(kayit) { return (kayit.girdi || {}).artan !== false; }
 
 // Haftalik plan: plan olusturulduktan sonraki her 7 gunde yeni hafta, tohum plan id + hafta no.
@@ -238,6 +254,20 @@ function tabakSuresi(ids, yemekler) {
   return Math.round(tabakSaat(kcal, kcal ? puanKcal / kcal : 0) * 2) / 2;
 }
 
+// Yeni ankette kahvaltida 1-3 genel gida secildiyse hepsi ayni tabakta sayilir ve tipik porsiyonla hesaplanir.
+// Daha cok secim "farkli gunlerde yediklerim" demektir; tek tabak sayilamaz, karsilastirma yapilmaz.
+function tipikKahvalti(secilen, yemekler) {
+  if (!secilen || !secilen.length || secilen.length > 3) return null;
+  let kcal = 0, puanKcal = 0;
+  for (const k of secilen) {
+    const [id, kat] = TIPIK_PORSIYON[k] || [];
+    const y = id && yemekler.find((x) => x.id.startsWith(id));
+    if (!y) return null;
+    kcal += y.kcal * kat; puanKcal += y.doyuruculuk * y.kcal * kat;
+  }
+  return Math.round(tabakSaat(kcal, puanKcal / kcal) * 2) / 2;
+}
+
 // Odeme oncesi onizleme: ilk gunun ogun saatleri ve "her zamanki gunun" karsilastirmasi. Yemek adi icermez.
 // Kullanici ne yedigini sectiyse her ana ogunde tipikSaat doner (kendi tabaginin tokluk suresi);
 // secmediyse eski yol: yalnizca kahvalti sikkindan (TIPIK) karsilastirma.
@@ -250,7 +280,8 @@ async function onizleme(kayit) {
   const kendi = {};
   for (const k of ALISKANLIK_OGUN) kendi[k] = tabakSuresi(al[k], yemekler);
   const kendiVar = ALISKANLIK_OGUN.some((k) => kendi[k] != null);
-  const sikSaat = g.kahvalti ? tipikSaat(g.kahvalti) : null;
+  const genel = tipikKahvalti((g.sevilen || {}).kahvalti, yemekler);
+  const sikSaat = genel != null ? genel : g.kahvalti ? tipikSaat(g.kahvalti) : null;
   if (kendiVar && kendi.kahvalti == null) kendi.kahvalti = sikSaat; // kahvaltiyi sikla ya da "atliyorum" ile vermis olabilir
   return {
     ogunler: gun.ogunler.map((o) => ({
@@ -260,7 +291,7 @@ async function onizleme(kayit) {
       ...(kendiVar && kendi[o.ogun] != null ? { tipikSaat: kendi[o.ogun] } : {}),
     })),
     kahvalti: {
-      tipik: tabakSuresi(al.kahvalti, yemekler) != null ? 'kendi' : (g.kahvalti || null),
+      tipik: tabakSuresi(al.kahvalti, yemekler) != null || genel != null ? 'kendi' : (g.kahvalti || null),
       tipikSaat: tabakSuresi(al.kahvalti, yemekler) != null ? kendi.kahvalti : sikSaat,
       planSaat: ilk && ilk.secim ? ilk.secim.toplam.tokSaat : null,
     },
@@ -392,15 +423,6 @@ module.exports = async function handler(req, res) {
       return res.status(200).json(f);
     }
 
-    // Anketteki yemek aramasi: plana girebilen yemekler. Tatli ve icecek plana girmedigi icin listede de yok.
-    if (req.method === 'GET' && req.query.liste) {
-      const dil = req.query.liste === 'en' ? 'en' : 'tr';
-      const yemekler = await yemekleriCek(dil);
-      res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=3600');
-      return res.status(200).json(yemekler.filter((y) => y.tur !== 'tatli' && y.tur !== 'icecek')
-        .map((y) => [y.id.slice(0, 8), y.porsiyon ? `${y.ad} (${y.porsiyon})` : y.ad, y.tur]));
-    }
-
     // Giris yapmis abone baska cihazda: son planinin adresi ve anahtari
     if (req.method === 'GET' && req.query.son) {
       const u = await kullanici(req);
@@ -468,7 +490,7 @@ module.exports = async function handler(req, res) {
       let el = {};
       try { [tarifler, el] = await Promise.all([planTarifleri(hafta.gunler, plan.dil === 'en' ? 'en' : 'tr'), planEller(hafta.gunler).catch((e) => { console.error('el', e); return {}; })]); } catch (e) { console.error('tarifler', e); }
       const boy = Number((plan.girdi || {}).boy) || null;
-      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, el, ...((plan.girdi || {}).diyet ? { diyet: plan.girdi.diyet } : {}), ...(boy ? { boy } : {}), ...(anahtar ? { anahtar } : {}) });
+      return res.status(200).json({ ...plan.hedef, kilitli: false, hafta: hafta.hafta, gunler: hafta.gunler, artan: artanAcik(plan), tarifler, el, ...((plan.girdi || {}).diyet ? { diyet: plan.girdi.diyet } : {}), cevap: cevaplar(plan.girdi), ...(boy ? { boy } : {}), ...(anahtar ? { anahtar } : {}) });
     }
 
     res.setHeader('Allow', 'GET, POST');

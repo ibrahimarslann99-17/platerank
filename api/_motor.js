@@ -5,6 +5,8 @@
 // Protein ekleri: ana tabagin yanina eklenen sade, tanidik kalemler (id ilk 8 hane).
 // adet: true ise kat "adet" olarak yazilir (yumurta), degilse porsiyon carpani.
 // alis: tanidiklik cezasi; herkesin evinde olan kalem 0, alisilmadik kalem yuksek.
+const { GRUP_PROTEIN, gruplar, begeni } = require('./_gruplar');
+
 const EKLER = {
   'd59cdb5b': { yer: ['ogle', 'aksam'], katlar: [1], alis: 0 },              // Tavuk gogsu izgara 150 g
   '695b73af': { yer: ['ogle', 'aksam'], katlar: [1], alis: 0.05 },           // Hindi gogsu 150 g
@@ -37,6 +39,9 @@ const TEKRAR_GUN = 3;       // ayni ana tabak 3 gun icinde tekrar etmez
 // Bir pisir iki ye (secenek.artan): tarifi en az 2 porsiyon cikan ana yemek/corba aksam pisirilirse
 // ertesi gunun oglesine "dunden kalan" olarak gelir. Odul, boyle yemeklerin aksama daha sik dusmesini saglar.
 const ARTAN_ODUL = 0.35;
+// Sevilen (secenek.sevilen: { kahvalti: [grup], ana: [grup] }): "genelde ne yersin" cevabi, genel gida gruplari (api/_gruplar.js).
+// Plan agirlikla bunlardan kurulur; secilmeyen yemek yasak degil, hedef tutmazsa ya da cesit gerekirse yine gelir.
+// Aliskanlik eski anketten kalan planlar icin duruyor:
 // Aliskanlik (secenek.aliskanlik): kullanicinin "normalde yediklerim" tabagi sifir noktasidir. Tabak hedefe en az
 // dokunusla ayarlanir (porsiyon carpani, en fazla bir protein eki, gerekirse yan tabak) ve asagidaki gunlerde
 // varsayilan ogun olur; diger gunlerde ilk alternatif olarak durur. Oneriler kullanicinin mutfagina yakin secilir.
@@ -217,6 +222,26 @@ function saatAta(ogunler, kalkis, yatis, sabitAra) {
   });
 }
 
+// Tabagin kullanicinin sectigi gruplara uyumu, tok-saat olceginde odul (eksi deger = ceza). Secim yoksa hep 0.
+function sevgiKur(sevilen) {
+  const al = (k) => new Set((sevilen || {})[k] || []);
+  const kahvalti = al('kahvalti'), ana = al('ana'), hepsi = new Set([...kahvalti, ...ana]);
+  const protein = new Set([...ana].filter((x) => GRUP_PROTEIN.has(x)));
+  if (!hepsi.size) return () => 0;
+  return (tur, ys) => {
+    const secili = tur === 'kahvalti' ? kahvalti : tur === 'ana' ? ana : hepsi;
+    if (!secili.size) return 0;
+    const b = ys.map((y) => begeni(y, secili)).filter((x) => x !== null);
+    const pay = b.length ? b.reduce((n, x) => n + x, 0) / b.length : 0;
+    if (tur === 'yan') return pay * 0.3;
+    if (tur === 'ara') return pay * 0.8;
+    let o = pay * 2.2;
+    // Ana yemegin kendisi secilen protein kaynaklarindan degilse geri planda kalsin
+    if (tur === 'ana' && protein.size && !(ys[0].grup || gruplar(ys[0])).some((x) => protein.has(x))) o -= 2.6;
+    return o;
+  };
+}
+
 // ================= Sofra plani (Turkce plan) =================
 // Yemekler tek tek eslestirilmez; api/_sofralar.js'teki hazir sofralar kullanilir. Motor yalnizca porsiyonu ve
 // saati ayarlar, haftayi cesitlendirir ve mutfak yukunu sinirlar: gunde en fazla bir tencere/firin yemegi (emek 2),
@@ -245,7 +270,7 @@ function sofraHazirla(yemekler, s) {
     let dizi = [[]];
     for (const k of kalemler) dizi = dizi.flatMap((d) => k.katlar.map((kat) => [...d, [k.y, kat]]));
     sonuc.push({
-      ...sf, anaId: kalemler[0].y.id,
+      ...sf, anaId: kalemler[0].y.id, ys: kalemler.map((k) => k.y),
       olcekler: dizi.map((d) => {
         const ps = d.map(([y, kat], i) => parca(y, kat, i ? 'yan' : 'ana'));
         return { parcalar: ps, toplam: topla(ps) };
@@ -287,7 +312,7 @@ function sofraSec(havuz, hedef, tip, ceza, rnd, yer) {
   return [];
 }
 
-function sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul) {
+function sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul, sevgi) {
   const hepsi = sofraHazirla(yemekler, s);
   const sonSofra = new Map(), sonAna = new Map(), sayac = new Map(); // sofra no / ana yemek -> son gun, haftalik sayi
   const say = (a, g) => {
@@ -312,6 +337,7 @@ function sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul) {
         if (a !== undefined && g - a < ara) return Infinity;
         if (tur === 'ana' && b !== undefined && g - b < 2) return Infinity;
         let c = (sayac.get(sf.anaId) || 0) * (tur === 'ana' ? 0.9 : 0.5) + (altSayac.get(sf.no) || 0) * 0.5;
+        c -= sevgi(tur, sf.ys);
         if (tip === 'aksam') c += sf.emek === 2 ? (dunTencere ? 1.2 : -0.6) : 0; // gun asiri tencere, arada tava
         return c;
       };
@@ -381,7 +407,7 @@ function sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul) {
 // hedef: hedefHesapla() ciktisi; yemekler: [{id,ad,tur,mutfak,kcal,protein,yag,lif,karbonhidrat,doyuruculuk,alerjenler[],diyet[]}]
 // secenek: { diyet: 'vegan'|'vejetaryen'|null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {kod: 0..1}, tohum: 'plan-id', gun: 7 }
 function planUret(hedef, yemekler, secenek = {}) {
-  const s = { diyet: null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {}, tohum: 'tok', gun: 7, artan: false, cokPisen: [], aliskanlik: null, sofralar: null, ay: null, ...secenek };
+  const s = { diyet: null, alerjen: [], mutfakHaric: [], mutfakAgirlik: {}, tohum: 'tok', gun: 7, artan: false, cokPisen: [], aliskanlik: null, sevilen: null, sofralar: null, ay: null, ...secenek };
   // Et yiyen kullaniciya ozel urunler (TVP, Quorn, natto vb.) daha seyrek gelsin
   if (!s.diyet && s.mutfakAgirlik.veg === undefined) s.mutfakAgirlik = { ...s.mutfakAgirlik, veg: 0.6 };
   const rnd = tohumla(s.tohum);
@@ -407,7 +433,9 @@ function planUret(hedef, yemekler, secenek = {}) {
     for (const y of kalemler) if (y.mutfak !== 'temel') kendiMutfak.add(y.mutfak);
   }
   const yabanci = (y) => kendiMutfak.size > 0 && y.mutfak !== 'temel' && !kendiMutfak.has(y.mutfak);
-  const yanCeza = (y) => (yanSayac.get(y.id) || 0) * 0.12 + (yabanci(y) ? YABANCI_CEZA * 0.6 : 0);
+  const sevgi = sevgiKur(s.sevilen);
+  const yanSevgi = new Map(yanlar.map((y) => [y.id, sevgi('yan', [y])]));
+  const yanCeza = (y) => (yanSayac.get(y.id) || 0) * 0.12 - (yanSevgi.get(y.id) || 0) + (yabanci(y) ? YABANCI_CEZA * 0.6 : 0);
   // cokPisen: tarifi 2+ porsiyon cikan yemeklerin id'lerinin ilk 8 hanesi (api/plan.js tarifler tablosundan verir)
   const cokPisen = new Set(s.cokPisen || []);
   const ikiOgunluk = (y) => s.artan && (y.tur === 'ana' || y.tur === 'corba') && cokPisen.has(y.id.slice(0, 8));
@@ -442,7 +470,7 @@ function planUret(hedef, yemekler, secenek = {}) {
       if (sonuc[0]) sonKullanim.set(sonuc[0].tabanId, g);
       return sonuc;
     };
-    return sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul);
+    return sofraPlani(hedef, yemekler, s, rnd, kendiBul, yedekBul, sevgi);
   }
 
   let bekleyen = null; // dun aksam pisen, bugun ogleye kalan: { y, gun, kaynak (aksam ogunu), kaynakSira }
@@ -459,7 +487,7 @@ function planUret(hedef, yemekler, secenek = {}) {
         // Yumurta kahvaltida 3'e kadar, diger ogunlerde en fazla 2. Bitkisel ekler et yiyene seyrek.
         const katlar = e.adet && tip !== 'kahvalti' ? e.katlar.filter((k) => k <= 2) : e.katlar;
         const alis = e.alis + (e.bitkisel && !s.diyet ? 0.4 : 0);
-        return { y, katlar, ceza: alis + (ekSayac.get(y.id) || 0) * 0.2 + (gunEk.has(y.id) ? 0.6 : 0) };
+        return { y, katlar, ceza: alis - sevgi('yan', [y]) + (ekSayac.get(y.id) || 0) * 0.2 + (gunEk.has(y.id) ? 0.6 : 0) };
       });
       const ceza = (b) => {
         const son = sonKullanim.get(b.id);
@@ -471,6 +499,7 @@ function planUret(hedef, yemekler, secenek = {}) {
         if (w !== undefined) c += (1 - w) * 0.8;
         if (tip === 'aksam' && g < s.gun - 1 && ikiOgunluk(b)) c -= ARTAN_ODUL;
         if (yabanci(b)) c += YABANCI_CEZA;
+        c -= sevgi(tip === 'ogle' || tip === 'aksam' ? 'ana' : tip, [b]);
         return c;
       };
       // Kendi tabagi: once normal sinir, sonra gevsek; ikisine de sigmazsa en gevsek sinirla yalnizca alternatif olur

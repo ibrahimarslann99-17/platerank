@@ -15,6 +15,7 @@
 // Kural: balik ve sutlu urun ayni sofrada bulunmaz.
 
 const ANA = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const YAGSIZ = [0.5, ...ANA];         // tavuk gogsu: protein yogun, kucuk hedefte yarim porsiyon yeter
 const KARB = [0.5, 0.75, 1, 1.25];
 const EKMEK = [1, 2, 3];
 const BIR = [1];
@@ -30,7 +31,7 @@ const CEVIZ = '2737849d', BADEM = '9de0e165', FINDIK = '0e0b0473', YULAF = 'be27
 
 const SOFRALAR = [
   // ---------- Ogle / aksam: evde ----------
-  { no: 1, tip: 'ana', yer: 'ev', emek: 1, k: [[TAVUK, ANA], [BULGUR, KARB], [CACIK, BIR, 1]] },
+  { no: 1, tip: 'ana', yer: 'ev', emek: 1, k: [[TAVUK, YAGSIZ], [BULGUR, KARB], [CACIK, BIR, 1]] },
   { no: 2, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['db20cdd6', ANA], [PILAV, KARB], [SUZME, BIR, 1]] },        // Kuru fasulye
   { no: 3, tip: 'ana', yer: 'ev', emek: 1, k: [['3fb6e15f', ANA], [PIYAZ, [0.5, 1]], [COBAN, BIR]] },                 // Izgara kofte
   { no: 4, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['7f2a85e2', ANA], [BULGUR, KARB], [SUZME, BIR, 1]] },       // Nohut yemegi
@@ -48,7 +49,7 @@ const SOFRALAR = [
   { no: 16, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['175d087b', [0.75, 1, 1.25]], [MEVSIM, BIR], [SUZME, BIR, 1]] }, // Firin makarna (kiymali)
   { no: 17, tip: 'ana', yer: 'ev', emek: 1, artan: 1, k: [['0c750471', ANA], [BULGUR, KARB], [COBAN, BIR]] },         // Sac kavurma
   { no: 18, tip: 'ana', yer: 'ev', emek: 1, k: [['1afde1a9', ANA], [PATATES, KARB], [MEVSIM, BIR]] },                 // Dana biftek
-  { no: 19, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [[TAVUK, ANA], [MERCIMEK_C, BIR], [PILAV, KARB], [MEVSIM, BIR]] },
+  { no: 19, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [[TAVUK, YAGSIZ], [MERCIMEK_C, BIR], [PILAV, KARB], [MEVSIM, BIR]] },
   { no: 20, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['35912a2e', ANA], [PILAV, KARB], [CACIK, BIR, 1]] },       // Musakka
   { no: 21, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['6fd0825e', ANA], [EK, EKMEK], [SUZME, [1, 1.5], 1]] },    // Biber dolma
   { no: 22, tip: 'ana', yer: 'ev', emek: 1, k: [['695b73af', ANA], [BULGUR, KARB], [COBAN, BIR]] },                   // Hindi gogsu
@@ -58,6 +59,11 @@ const SOFRALAR = [
   { no: 26, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['3f61188f', [0.5, 0.75, 1, 1.25]], [TAVUK, [0.5, 0.75, 1, 1.25]], [AYRAN, BIR, 1]] }, // Nohutlu pilav, tavuk
   { no: 27, tip: 'ana', yer: 'ev', emek: 1, k: [['84fdc2e8', [0.75, 1, 1.25, 1.5]], [MEVSIM, BIR]] },                 // Manti
   { no: 28, tip: 'ana', yer: 'ev', emek: 2, ay: [6, 7, 8, 9, 10], k: [['3fb6e15f', ANA], ['b715016d', BIR], [EK, EKMEK], [YOGURT, BIR, 1]] }, // Kofte, taze fasulye
+  { no: 29, tip: 'ana', yer: 'ev', emek: 1, k: [[TAVUK, YAGSIZ], [MAKARNA, [0.5, 1, 1.5]], [MEVSIM, BIR]] },             // Tavuk, makarna
+  { no: 30, tip: 'ana', yer: 'ev', emek: 1, k: [['3fb6e15f', ANA], [MAKARNA, [0.5, 1, 1.5]], [COBAN, BIR]] },         // Kofte, makarna
+  { no: 151, tip: 'ana', yer: 'ev', emek: 2, artan: 1, k: [['26a715cd', ANA], [PILAV, KARB], [CACIK, BIR, 1]] },      // Tavuk but, pilav
+  { no: 152, tip: 'ana', yer: 'ev', emek: 1, k: [[TAVUK, YAGSIZ], [PATATES, KARB], [COBAN, BIR]] },                      // Tavuk, patates
+  { no: 153, tip: 'ana', yer: 'ev', emek: 1, k: [['545da5cf', [1, 1.5, 2]], [TAM, EKMEK], [SUZME, BIR, 1]] },         // Izgara tavuk salatasi
 
   // ---------- Ogle / aksam: disarida ----------
   { no: 31, tip: 'ana', yer: 'dis', emek: 0, k: [['9efbb254', ANA], [COBAN, BIR], [AYRAN, BIR, 1]] },                 // Pilav ustu doner
@@ -80,12 +86,14 @@ const SOFRALAR = [
   { no: 51, tip: 'ana', yer: 'hiz', emek: 1, k: [['fd51dc49', [1, 1.5, 2]], [TAM, EKMEK]] },                          // Ton balikli salata
   { no: 52, tip: 'ana', yer: 'hiz', emek: 1, k: [[MAKARNA, [0.75, 1, 1.5, 2]], [TON, [0.5, 1, 1.5]], [MEVSIM, BIR]] }, // Ton balikli makarna
   { no: 53, tip: 'ana', yer: 'hiz', emek: 1, k: [['f2a27f8e', [1, 1.5]], [AYRAN, BIR, 1]] },                          // Hindi sandvic
-  { no: 54, tip: 'ana', yer: 'hiz', emek: 1, k: [[TAVUK, ANA], [TAM, EKMEK], [MEVSIM, BIR], [AYRAN, BIR, 1]] },       // Tavuk, salata, ekmek
+  { no: 54, tip: 'ana', yer: 'hiz', emek: 1, k: [[TAVUK, YAGSIZ], [TAM, EKMEK], [MEVSIM, BIR], [AYRAN, BIR, 1]] },       // Tavuk, salata, ekmek
   { no: 55, tip: 'ana', yer: 'hiz', emek: 1, k: [['9360d486', [1, 1.5]], [BEYAZ, [1, 2]], [EK, EKMEK]] },             // Menemen, peynir
   { no: 56, tip: 'ana', yer: 'hiz', emek: 1, k: [['3fb6e15f', [0.75, 1, 1.25, 1.5]], [EK, EKMEK], [COBAN, BIR], [AYRAN, BIR, 1]] }, // Kofte ekmek
   { no: 57, tip: 'ana', yer: 'hiz', emek: 1, k: [['ff8519c2', [1, 1.5]], [SUZME, [1, 1.5]], [TAM, [1, 2]]] },         // Nohut salatasi, yogurt
   { no: 58, tip: 'ana', yer: 'hiz', emek: 1, k: [['cb29c540', [1]], [TAM, EKMEK], [MEVSIM, BIR], [SUZME, BIR, 1]] },  // Omlet
   { no: 59, tip: 'ana', yer: 'hiz', emek: 1, k: [['62be2ef3', [1, 1.5]], [SUZME, [1, 1.5]], [TAM, [1, 2]]] },         // Mercimek salatasi, yogurt
+
+  { no: 60, tip: 'ana', yer: 'hiz', emek: 1, k: [[MERCIMEK_C, [1, 1.5, 2]], ['cbc81607', [1]], [MEVSIM, BIR]] },       // Mercimek corbasi, kasarli tost
 
   // ---------- Ogle / aksam: etsiz (vejetaryen ve vegan) ----------
   { no: 101, tip: 'ana', yer: 'ev', emek: 2, artan: 1, etsiz: 1, k: [['4865d282', ANA], [PIRINC, KARB], [SUZME, BIR, 1]] },   // Etsiz kuru fasulye
@@ -122,6 +130,15 @@ const SOFRALAR = [
   { no: 79, tip: 'kahvalti', yer: 'dis', emek: 0, k: [['00821fa7', BIR], [AYRAN, [1, 2]]] },                          // Pogaca
   { no: 80, tip: 'kahvalti', yer: 'dis', emek: 0, k: [['9360d486', YUMURTA3], [BEYAZ, BIR, 1], [EK, EKMEK]] },        // Kahvalticida menemen
 
+  { no: 134, tip: 'kahvalti', yer: 'ev', emek: 1, k: [['65d78109', [1, 1.5]], [MUZ, BIR], [YUMURTA, [1, 2], 1]] },     // Sutlu yulaf lapasi, muz, yumurta
+  { no: 135, tip: 'kahvalti', yer: 'hiz', emek: 0, k: [['0a4b57fd', [1, 1.5]], [MUZ, BIR], [YUMURTA, [1, 2], 1]] },     // Gevrek ve sut, muz, yumurta
+  { no: 136, tip: 'kahvalti', yer: 'ev', emek: 0, k: [['9b839359', BIR], [BEYAZ, [1, 2]], [YUMURTA, [1, 2], 1], [COBAN, [0.5], 1]] }, // Simit, peynir, yumurta
+  { no: 137, tip: 'kahvalti', yer: 'ev', emek: 0, k: [['166c8640', BIR], [BEYAZ, [1, 2]], [AYRAN, [1, 2]]] },           // Ispanakli borek, peynir, ayran
+  { no: 138, tip: 'kahvalti', yer: 'hiz', emek: 0, k: [['4f4cc815', [1, 1.5]], [MUZ, BIR]] },                           // Granola, yogurt, muz
+  { no: 139, tip: 'kahvalti', yer: 'hiz', emek: 0, k: [['ed20378e', [0.5, 1]], ['7b6606d3', [1, 2]], [MUZ, BIR]] },     // Fistik ezmeli ekmek, sut, muz
+  { no: 140, tip: 'kahvalti', yer: 'ev', emek: 0, k: [['cbc81607', [0.5, 1]], [SUZME, [1, 1.5]], [COBAN, [0.5], 1]] },   // Kasarli tost, yogurt
+  { no: 141, tip: 'kahvalti', yer: 'ev', emek: 0, k: [['43d1e5e6', [1, 1.5, 2]], ['34eeca20', [0.5, 1]], [MUZ, BIR]] },   // Proteinli yogurt, granola, muz
+  { no: 142, tip: 'kahvalti', yer: 'ev', emek: 1, k: [['65d78109', [1, 1.5]], [SUZME, [1, 1.5]], [ELMA, BIR]] },          // Sutlu yulaf lapasi, yogurt, elma
   { no: 131, tip: 'kahvalti', yer: 'ev', emek: 0, etsiz: 1, k: [[YULAF, [1, 1.5, 2]], [MUZ, BIR], [CEVIZ, [0.5, 1]], ['2a21f2fe', BIR]] }, // Yulaf, muz, ceviz, soya sutu
   { no: 132, tip: 'kahvalti', yer: 'hiz', emek: 0, etsiz: 1, k: [['ed20378e', [0.5, 1, 1.5]], ['2a21f2fe', [1, 2]]] },        // Fistik ezmeli ekmek, soya sutu
   { no: 133, tip: 'kahvalti', yer: 'ev', emek: 0, etsiz: 1, k: [['1ad9b4dd', [0.5, 1, 1.5]], [TAM, EKMEK], [COBAN, [0.5, 1]]] },           // Humus, ekmek, salata
