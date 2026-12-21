@@ -602,6 +602,9 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .hero-tok .tl{height:4px;background:rgba(255,255,255,.18);}
 .hero-tok b{font-size:22px;color:#fff;margin-left:12px;}
 .hero-tok b small{color:rgba(255,255,255,.7);font-size:12px;}
+.hero-karsi{font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.88);margin-top:8px;}
+.hero-karsi b{font-size:inherit;margin:0;color:#fff;font-weight:800;}
+.hero-tok .hero-karsi b{font-size:inherit;margin-left:0;}
 .hero-tok .ht-alt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:8px;}
 .takas{background:var(--paper);border-radius:16px;padding:14px;margin:12px 0 4px;color:var(--ink);font-size:13px;line-height:1.4;cursor:default;}
 .tk-bas{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;line-height:1.15;margin-bottom:4px;}
@@ -1909,16 +1912,31 @@ function evDon(){
   render();
   window.scrollTo({top:0, behavior:'smooth'});
 }
-// Ana ekran vitrini: her gün başka bir S ligi yemeği.
+// Ana ekran vitrini: her gün başka bir S ligi yemeği. Yalnız öğün türleri: "aynı 300 kaloride" kıyası meyvede anlamsız kalıyor.
+const HERO_TUR = ['ana','corba','kahvalti','salata'];
 function heroSecim(){
   const gorulen = new Set(), src = [];
   Object.keys(foodCache).forEach(cid=>(foodCache[cid]||[]).forEach(f=>{
-    if(f.doyuruculuk>=200 && !f.sadece_malzeme && f.protein!=null && !gorulen.has(f.id)){ gorulen.add(f.id); src.push(f); }
+    if(f.doyuruculuk>=200 && HERO_TUR.indexOf(f.tur)>=0 && f.mutfak!=='market' && f.mutfak!=='zincir' && !f.sadece_malzeme && f.protein!=null && !gorulen.has(f.id)){ gorulen.add(f.id); src.push(f); }
   }));
   src.sort((a,b)=> a.id < b.id ? -1 : 1);
   if(!src.length) return null;
   const gun = Math.floor((Date.now() + 3*3600e3) / 864e5);
   return src[gun % src.length];
+}
+// Günün yemeğinin karşısına aynı mutfaktan çabuk acıktıran bir öğün konur; ikisi de aynı 300 kaloride kıyaslanır.
+function heroRakip(f){
+  const tf = ayniKaloriSuresi(f); if(tf==null) return null;
+  const src = (foodCache[f.mutfak]||[]).filter(g=>g.id!==f.id && g.doyuruculuk<=80 && g.kcal>=300 && HERO_TUR.indexOf(g.tur)>=0 && ayniKaloriSuresi(g)!=null && tf-ayniKaloriSuresi(g)>=1)
+    .sort((a,b)=> a.id < b.id ? -1 : 1);
+  if(!src.length) return null;
+  const gun = Math.floor((Date.now() + 3*3600e3) / 864e5);
+  return src[gun % src.length];
+}
+function heroKarsi(f){
+  const r = heroRakip(f); if(!r) return '';
+  const ad = esc(String(r.ad).split(' (')[0]);
+  return '<div class="hero-karsi">Aynı 300 kaloride <b>'+ad+'</b> sadece <b>'+saatStr(ayniKaloriSuresi(r))+' saat</b> tutar</div>';
 }
 // Karşılama kartında boy/kilo/hedef girildiyse ana kart kişiye göre konuşur: günlük protein hedefi ve bu tabağın payı
 function kisiselProteinHedefi(){
@@ -1936,11 +1954,11 @@ function kisiselHeroSatir(f){
 function heroHtml(){
   const f = heroSecim();
   if(!f) return '<div class="hero hero-bos"><div class="hero-harf"></div><div class="hero-alt">'+(Object.keys(foodCache).length ? 'Alttaki menüden bir bölüm seç.' : 'Mutfak ısınıyor…')+'</div></div>';
-  const t = acikmaSuresi(f);
+  const t = acikmaSuresi(f), ta = ayniKaloriSuresi(f);   // vitrinde büyük sayı aynı 300 kalorideki süre; porsiyon süresi listede
   const bgKart = typeof bgAnaKartHtml==='function' ? bgAnaKartHtml() : '';
   const ic = p=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   return `<div class="hero">
-    <div class="hero-harf">${t!=null?saatStr(t):''}</div>
+    <div class="hero-harf">${ta!=null?saatStr(ta):''}</div>
     <div class="hero-ust">Günün tok tutanı</div>
     <div class="hero-ad">${esc(f.ad)}</div>
     <div class="hero-alt">${t!=null?'Az kaloriyle uzun tokluk: 1 porsiyonu seni ~'+saatStr(t)+' saat tutar.':'Az kaloriyle uzun tokluk.'}</div>
@@ -1949,7 +1967,7 @@ function heroHtml(){
       ${f.protein!=null?`<span>${ic('<path d="M6.5 6.5 17.5 17.5"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>')}${f.protein} g protein</span>`:''}
       ${typeof elCip==='function'?elCip(f):''}
     </div>
-    ${t!=null?`<div class="hero-tok">${tsureHtml(t,'porsiyon')}<div class="ht-alt">1 porsiyon (${f.kcal} kcal) · aynı 300 kaloride ~${saatStr(ayniKaloriSuresi(f))} sa</div></div>`:''}
+    ${t!=null?`<div class="hero-tok">${tsureHtml(ta)}${heroKarsi(f)}<div class="ht-alt">1 porsiyon (${f.kcal} kcal) · aynı 300 kaloride ~${saatStr(ayniKaloriSuresi(f))} sa</div></div>`:''}
     ${kisiselHeroSatir(f)}
     <button class="hero-btn" id="hero-btn" data-id="${f.id}" data-m="${f.mutfak}">Listede gör</button>
   </div>
@@ -4129,10 +4147,8 @@ function karsilaKapat(){ const k = document.getElementById('karsila'); if(k) k.h
 })();
 function tnIlkZiyaret(){
   nickVar(); renderSelam();
-  let gordu = false;
-  try{ gordu = !!localStorage.getItem('pr_karsilandi') || !!localStorage.getItem('pr_kilo'); }catch(e){ gordu = true; }
-  // sadece ana ekrandayken ve kullanıcı henüz bir şeye başlamamışsa
-  if(!gordu && !currentMode && !arama) karsilaAc();
+  // 21.12.2026: karşılama kartı artık kendiliğinden açılmıyor (9 kişi gördü, 1 kişi tamamladı). Boy ve kilo,
+  // karşılığını hemen aldığı yerde sorulur: "Ne kadar protein lazım?" ekranı ve Takıldığın yer (el.js → karsilaAc).
 }
 
 (async ()=>{

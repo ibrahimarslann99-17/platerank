@@ -6,6 +6,8 @@
 // index.html değişip yeni Türkçe metin eklenince buraya da satır eklenir; eklenmezse metin İngilizce sayfada Türkçe kalır.
 
 module.exports = [
+  // ---------- Ana sayfa vitrini: aynı kaloride kıyas (21.12.2026) ----------
+  ["'<div class=\"hero-karsi\">Aynı 300 kaloride <b>'+ad+'</b> sadece <b>'+saatStr(ayniKaloriSuresi(r))+' saat</b> tutar</div>'", "'<div class=\"hero-karsi\">For the same 300 calories, <b>'+ad+'</b> lasts only <b>'+saatStr(ayniKaloriSuresi(r))+' hours</b></div>'", 'kod'],
   ['<button class="nbtn nev" data-nav="ev" aria-label="Ana sayfa">', '<button class="nbtn nev" data-nav="ev" aria-label="Home">', 'kod'],
   ['<span class="nlab">Ana sayfa</span></button>', '<span class="nlab">Home</span></button>', 'kod'],
   ["const MUTFAK_BASLIK = { ulke:' mutfağı', hepsi:'Bütün mutfaklar', temel:'Temel gıdalar', veg:'Vejeteryan', zincir:'Zincir restoranlar', market:'Market ürünleri', hm:'Keşifler', yemek:' yemek', degistir:'Değiştir' };", "const MUTFAK_BASLIK = { ulke:' food', hepsi:'All cuisines', temel:'Basic foods', veg:'Vegetarian', zincir:'Chain restaurants', market:'Grocery products', hm:'Discoveries', yemek:' foods', degistir:'Change' };", 'kod'],
