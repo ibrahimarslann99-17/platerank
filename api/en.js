@@ -9,7 +9,7 @@
 // HTML sunucuda üretilir; tasarım ve CSS Türkçe sayfalarla aynı.
 
 const { veri, yakinSlug, esc, LIG_RENK, SITE, HALK_ESIK, kaloriKarsiligi, siviTur } = require('./_veri.js');
-const { CSS, ONBELLEK, yanit, surgu } = require('./_sablon.js');
+const { CSS, ONBELLEK, yanit, surgu, GECIS } = require('./_sablon.js');
 const { enHazirla, ciftSlug, saatYaz, saatEk, dkYaz, CUISINES, CUISINE, TIER } = require('./_en_veri.js');
 const { tokPlanSayfasi } = require('./_tokplan_sayfa.js');
 const { uygulamaEn } = require('./_uygulama_en.js');
@@ -89,6 +89,7 @@ ${robots ? `<meta name="robots" content="${robots}">` : ''}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{if(localStorage.getItem('pr_ben')==='1')return null;}catch(x){}return e;});</script>
 <script defer src="/_vercel/insights/script.js"></script>
+${GECIS}
 </head>
 <body>
 <div class="wrap">

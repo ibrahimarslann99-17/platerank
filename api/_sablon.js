@@ -78,6 +78,23 @@ function surgu(saat, renk, etiket = ['1 SA', '5 SA', ',']) {
     + `<div class="sl"><span class="fl" style="width:${Math.max(4, p)}%;background:${renk}"></span><span class="kb" style="left:${Math.min(96, Math.max(4, p))}%;color:${renk}">${yaz}</span></div></div>`;
 }
 
+// SEO sayfalarından (yemek, liste, kıyas...) site içi geçişleri ölçer: Vercel Analytics'te "seo_gecis".
+// nereye: ana_site | bildir | yemek | yemek_dizini | kiyas | liste | tok_plan | dil | diger. yer: ust | govde | alt.
+// Pro planda event başına en çok 2 alan var; çıkılan sayfa zaten requestPath olarak kaydediliyor.
+const GECIS = `<script>document.addEventListener('click',function(e){try{
+var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname===location.pathname)return;
+var p=u.pathname,n='diger';
+if(a.hreflang)n='dil';
+else if(p==='/'||p==='/en')n=u.searchParams.has('bildir')?'bildir':'ana_site';
+else if(p==='/yemek'||p==='/en/food')n='yemek_dizini';
+else if(p.indexOf('/yemek/')===0||p.indexOf('/en/food/')===0)n='yemek';
+else if(p.indexOf('/kiyas')===0||p.indexOf('/en/vs/')===0)n='kiyas';
+else if(p.indexOf('/liste')===0)n='liste';
+else if(p==='/tok-plan'||p==='/en/plan')n='tok_plan';
+window.va('event',{name:'seo_gecis',data:{nereye:n,yer:a.closest('header.top')?'ust':a.closest('footer')?'alt':'govde'}});
+}catch(x){}});</script>`;
+
 function sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel, ekCss, alternatlar }) {
   const og = ogGorsel ? SITE + ogGorsel : `${SITE}/og-v2.png`;
   return `<!doctype html>
@@ -108,6 +125,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.va('beforeSend',function(e){try{if(localStorage.getItem('pr_ben')==='1')return null;}catch(x){}return e;});</script>
 <script defer src="/_vercel/insights/script.js"></script>
+${GECIS}
 </head>
 <body>
 <div class="wrap">
@@ -126,4 +144,4 @@ function yanit(html, durum = 200, onbellek = ONBELLEK) {
   });
 }
 
-module.exports = { ONBELLEK, satir, sayfa, yanit, surgu, CSS };
+module.exports = { ONBELLEK, satir, sayfa, yanit, surgu, CSS, GECIS };
