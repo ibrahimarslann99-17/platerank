@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { tokPlanSayfasi } = require('./_tokplan_sayfa.js');
+const { ramazanAcikMi } = require('./_vakit.js');
 
 function uygula(s, tablo, ad) {
   const eksik = [];
@@ -197,7 +198,7 @@ const SAYFA = [
   ["<summary>What if I don't like a meal?</summary><p>Every meal comes with two swaps that hit the same calories and protein.</p>", '<summary>Bir öğünü sevmezsem?</summary><p>Her öğünün aynı kalori ve proteini tutturan iki alternatifi var.</p>'],
   ['<summary>Can I cancel?</summary><p>Anytime, from the link in your payment email. Your first payment is refundable within 14 days. <a href="/en/refund">Refund policy</a>.</p>', '<summary>İptal edebilir miyim?</summary><p>İstediğin zaman, ödeme e-postandaki bağlantıdan. İlk ödemen 14 gün içinde iade edilir. <a href="/iade">İade koşulları</a>.</p>'],
   ['<p class="tp-not"><a href="/en/terms">Terms</a> · <a href="/en/privacy">Privacy</a> · <a href="/en/refund">Refunds</a></p>', '<p class="tp-not"><a href="/kosullar">Kullanım koşulları</a> · <a href="/gizlilik">Gizlilik</a> · <a href="/iade">İade ve iptal</a></p>'],
-  ['<script src="/tokplan.js" defer></script>', '<script src="/tok-plan.js" defer></script>'],
+  ['<script src="/tokplan.js" defer></script>', '<script src="/vakit.js" defer></script><script src="/tok-plan.js" defer></script>'],
 ];
 
 // en.js'in sayfa() kabuğu: dil, bağlantılar, başlık ve alt bilgi
@@ -216,14 +217,47 @@ function tokJsTr() {
   return jsOnbellek;
 }
 
+// Türkçe girişin görsel kısmı: planın nasıl göründüğü madde madde anlatılmaz, örnek bir gün gösterilir.
+// Örnek sofralar api/_sofralar.js'ten (62, 2, 3 numara); saatler 1 porsiyon üzerinden hesaplanmıştır.
+const ORNEK = [
+  ['07:30', 'Kahvaltı', 'Menemen, beyaz peynir, ekmek', ['menemen', 'beyaz-peynir-1-kibrit-kutusu'], '3,5'],
+  ['13:00', 'Öğle', 'Kuru fasulye, pilav, yoğurt', ['kuru-fasulye', 'beyaz-pilav', 'suzme-yogurt-1-kase'], '4'],
+  ['19:00', 'Akşam', 'Izgara köfte, piyaz, çoban salata', ['izgara-kofte', 'piyaz', 'coban-salata'], '4,5'],
+];
+function girisTr() {
+  const rmz = ramazanAcikMi();
+  return `${rmz ? '<a class="tp-rz-kart" href="/ramazan"><small>8 Şubat - 8 Mart</small><b>Ramazan planı hazır</b><span>Sahur, iftar, gece öğünü. Yalnızca Türk yemekleri, şehrinin saatlerine göre.</span></a>' : ''}
+  <div class="tp-ornek" aria-label="Örnek gün"><p>Örnek bir gün</p>${ORNEK.map(([s, o, ad, g, t]) => `<div class="tp-orn"><div class="yer"><b>${s}</b><small>${o}</small></div><div><div class="fo">${g.map((x) => `<img src="/img/yemek/k/${x}.webp" alt="" width="88" height="66">`).join('')}</div><strong>${ad}</strong><small>Yaklaşık ${t} saat tutar</small></div></div>`).join('')}</div>
+  <ul class="tp-mad">
+    <li>Zaten yediklerinden başlar, daha tok tutanını önerir</li>
+    <li>Her öğünde evde, dışarıda ve 10 dakikada seçenekleri</li>
+    <li>Ölçü tartıyla değil elinle: avuç içi, yumruk, kase</li>
+    <li>Alışveriş listesi ve tarifler planın içinde</li>
+  </ul>
+  ${rmz ? '<button class="tp-cta tp-cta-rz" type="button" data-basla="ramazan">Ramazan planımı kur</button>' : ''}`;
+}
+const CSS_TR = `
+.tp-ornek{background:var(--card);border-radius:22px;padding:16px 16px 6px;margin:0 0 18px;box-shadow:0 1px 2px rgba(14,34,23,.05),0 10px 24px -14px rgba(14,34,23,.2)}.tp-ornek>p{margin:0 0 4px;font-weight:600;color:var(--muted);font-size:14px}
+.tp-orn{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.tp-orn .yer b{display:block;font:800 17px/1.2 'Bricolage Grotesque',sans-serif;color:var(--forest)}.tp-orn small{color:var(--muted);font-size:13px}.tp-orn strong{display:block;font-weight:600;line-height:1.3;margin-top:7px}
+.tp-orn .fo{display:flex;gap:6px}.tp-orn .fo img{width:31%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--paper)}
+.tp-rz-kart{display:block;text-decoration:none;color:#F6EBDD;border-radius:22px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(168deg,#0C1D2E 0%,#173448 58%,#7A4A38 118%)}.tp-rz-kart small{display:block;color:#F2B35E;font-weight:700;font-size:13px}.tp-rz-kart b{display:block;font:800 21px/1.2 'Bricolage Grotesque',sans-serif;margin:2px 0 4px}.tp-rz-kart span{font-size:15px;line-height:1.4;color:rgba(246,235,221,.85)}
+.tp-cta-rz{background:#F2B35E;color:#0C1D2E;margin-bottom:10px}
+.tp-oruc{background:linear-gradient(168deg,#0C1D2E,#173448 70%,#6E4A45 130%);color:#F6EBDD;border-radius:18px;padding:16px;margin:12px 0}.tp-oruc p{margin:10px 0 0;font-size:13px;color:#D9CBB9}
+.tp-or{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;margin:0 0 12px;font-size:14px}.tp-or .ray{grid-column:1/-1;order:3;height:14px;border-radius:7px;background:rgba(246,235,221,.16);overflow:hidden}.tp-or .ray i{display:block;height:100%;border-radius:7px;background:#F2B35E}.tp-or.eski .ray i{background:#8C9AA6}.tp-or b{font:800 19px 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}.tp-or.uc{margin:0;grid-template-columns:1fr auto;font-size:13px;color:#D9CBB9}.tp-or.uc span{display:none}.tp-or.uc b{font:600 13px Figtree,sans-serif}
+.tp-gece{padding-top:0;overflow:hidden}.tp-gece-ust{margin:0 -20px 14px;padding:20px 20px 18px;color:#F6EBDD;background:linear-gradient(172deg,#0C1D2E 0%,#173448 55%,#7A4A38 125%)}.tp-gece-ust p{margin:0;color:#F2B35E;font-weight:700;font-size:14px}.tp-gece-ust h2{color:#F6EBDD;font-weight:800;font-size:27px;line-height:1.1;margin:2px 0 14px}.tp-gece-ust .tp-gunluk{color:#D9CBB9;font-weight:400;margin-top:12px}
+.tp-vakit{display:flex;align-items:flex-end;gap:12px}.tp-vakit span{font-size:13px;color:#D9CBB9}.tp-vakit b{display:block;font:800 24px/1.1 'Bricolage Grotesque',sans-serif;color:#fff;font-variant-numeric:tabular-nums}.tp-vakit i{flex:1;height:5px;border-radius:3px;margin-bottom:9px;background:linear-gradient(90deg,#F2B35E,rgba(242,179,94,.15))}
+.tp-gece .tp-gunler button.on,.tp-gece .tp-yer button.on,.tp-gece .tp-birim button.on{background:#0C1D2E;border-color:#0C1D2E;color:#F2B35E}
+.tp-ayar select{font:inherit;font-size:15px;padding:9px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:150px}
+`;
+
 function tokPlanSayfasiTr() {
   const t = tokPlanSayfasi();
   return {
     baslik: 'Tok Plan: seni tok tutan haftalık yemek planı | PlateRank',
     aciklama: 'Her öğün için kalori ve protein hedefi olan, gününe göre zamanlanmış, her öğünün seni bir sonrakine kadar tok tuttuğu kişisel haftalık yemek planı. Günlük hedefler ücretsiz.',
     kanonik: 'https://platerank.dev/tok-plan',
-    css: t.css,
-    govde: uygula(t.govde, SAYFA, 'sayfa'),
+    css: t.css + CSS_TR,
+    govde: uygula(t.govde, SAYFA, 'sayfa').replace(/<ul class="tp-mad">[\s\S]*?<\/ul>/, girisTr),
   };
 }
 

@@ -7,6 +7,10 @@
   var ABD = /^en-US/i.test(navigator.language || '') || /^America\//.test((Intl.DateTimeFormat().resolvedOptions().timeZone || ''));
   var D = { dil: 'en', birim: ABD ? 'imperial' : 'metrik', alerjen: [], kalkis: '07:00', yatis: '23:00' };
   var adim = 0;
+  // Ramazan duzeni (yalniz Turkce sayfa): saat yerine sehir sorulur; vakit.js imsak ve iftari hesaplar
+  var V = window.Vakit;
+  D.ramazan = false; D.sehir = Number(oku('pr_sehir')) || 34;
+  if (!V || !V.ILLER[D.sehir]) D.sehir = 34;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function goster(el) { [giris, anket, sonuc, planEl].forEach(function (x) { x.hidden = x !== el; }); window.scrollTo(0, 0); }
@@ -74,6 +78,7 @@
       }).join('') + (son || '') + '</div></div>';
     };
     var atla = D.kahvalti === 'atla';
+    if (D.ramazan) return blok('sevKahvalti', 'Sahurda') + blok('sevAna', 'İftarda') + '<p class="tp-acik">' + A.bos + '</p>';
     return blok('sevKahvalti', A.ogunKahvalti, '<button type="button" data-atla aria-pressed="' + atla + '" class="' + (atla ? 'on' : '') + '">' + A.atla + '</button>') +
       blok('sevAna', A.ogunAna) + '<p class="tp-acik">' + A.bos + '</p>';
   }
@@ -86,7 +91,7 @@
 
   var ADIMLAR = [
     { k: 'hedef', soru: "What's your goal?", ciz: function () {
-      return secenek('hedef', 'ver', 'Lose weight', 'A steady deficit with high protein') + secenek('hedef', 'saglik', 'Eat healthier', 'Same weight, better meals') + secenek('hedef', 'kas', 'Build muscle', 'A small surplus with more protein') + secenek('hedef', 'igne', 'I\u2019m on a weight-loss shot', 'Ozempic, Wegovy, Mounjaro: small meals, protein first');
+      return secenek('hedef', 'ver', 'Lose weight', 'A steady deficit with high protein') + secenek('hedef', 'saglik', 'Eat healthier', 'Same weight, better meals') + secenek('hedef', 'kas', 'Build muscle', 'A small surplus with more protein') + (D.ramazan ? '' : secenek('hedef', 'igne', 'I\u2019m on a weight-loss shot', 'Ozempic, Wegovy, Mounjaro: small meals, protein first'));
     } },
     { k: 'cinsiyet', soru: 'Your sex', acik: 'Used for your calorie estimate.', ciz: function () {
       return secenek('cinsiyet', 'kadin', 'Female') + secenek('cinsiyet', 'erkek', 'Male');
@@ -135,6 +140,9 @@
       if (!/^\d\d:\d\d$/.test(k) || !/^\d\d:\d\d$/.test(y)) return 'Enter both times.';
       D.kalkis = k; D.yatis = y; return null;
     } },
+    { k: 'sehir', soru: 'Hangi şehirdesin?', acik: 'Sahur ve iftar saatlerin buna göre kurulur.', giris: true, ciz: function () {
+      return '<div class="tp-alan"><select id="f-sehir">' + ilSecenek(D.sehir) + '</select></div>';
+    }, al: function () { D.sehir = Number($('#f-sehir').value); sakla('pr_sehir', D.sehir); return null; } },
     { k: 'diyet', soru: 'Any diet or allergies?', giris: true, ciz: function () {
       var d = D.diyet || 'yok';
       var cips = [['gluten', 'Gluten'], ['sut', 'Dairy'], ['yumurta', 'Eggs'], ['balik', 'Fish and seafood'], ['kuruyemis', 'Nuts'], ['soya', 'Soy'], ['baklagil', 'Beans and lentils']];
@@ -156,6 +164,13 @@
       return null;
     } },
   ];
+
+  var TUM_ADIM = ADIMLAR;
+  function adimKur() { ADIMLAR = TUM_ADIM.filter(function (a) { return a.k === 'saat' ? !D.ramazan : a.k === 'sehir' ? D.ramazan : true; }); }
+  function ilSecenek(secili) {
+    return Object.keys(V.ILLER).sort(function (a, b) { return V.ILLER[a][0].localeCompare(V.ILLER[b][0], 'tr'); }).map(function (p) { return '<option value="' + p + '"' + (Number(p) === secili ? ' selected' : '') + '>' + V.ILLER[p][0] + '</option>'; }).join('');
+  }
+  adimKur();
 
   function anketCiz(hata) {
     var a = ADIMLAR[adim];
@@ -216,6 +231,7 @@
     if (gonderiliyor) return; gonderiliyor = true;
     var btn = anket.querySelector('[data-ileri]'); if (btn) { btn.disabled = true; btn.textContent = 'Building your plan…'; }
     var g = { dil: 'en', birim: D.birim, hedef: D.hedef, cinsiyet: D.cinsiyet, yas: D.yas, boy: D.boy, kilo: D.kilo, aktivite: D.aktivite, kalkis: D.kalkis, yatis: D.yatis, diyet: D.diyet || null, alerjen: D.alerjen, kahvalti: D.kahvalti || null, sevilen: sevilenGonder(), email: D.email, onay: true };
+    if (D.ramazan) { g.ramazan = true; g.sehir = D.sehir; g.kahvalti = null; }
     // Plani acik olan (abone) anketi yeniden doldurursa yeni plan da dogrudan acilir
     var h = { 'Content-Type': 'application/json' }, eski = sonPlan();
     if (eski) { h['x-plan-id'] = eski; h['x-plan-anahtar'] = oku('pr_plan_' + eski); }
@@ -236,6 +252,7 @@
 
   var OGUN = { kahvalti: 'Breakfast', ogle: 'Lunch', aksam: 'Dinner', ara: 'Snack', ara1: 'Snack', ara2: 'Snack' };
   var TIPIK_AD = { tost_recel: 'toast and jam', gevrek: 'cereal', yumurta_tost: 'eggs and toast', bagel: 'bagel', hamur: 'pastry', yulaf: 'oatmeal', kahve: 'coffee', simit: 'simit', serpme: 'breakfast spread' };
+  OGUN.sahur = 'Sahur'; OGUN.iftar = 'İftar'; OGUN.gece = 'Gece';
   function dk(s) { var p = s.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
   function ekle(s, saat) { var t = (dk(s) + Math.round(saat * 60)) % 1440; t = Math.round(t / 15) * 15 % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
   function saat12(s) { if (!s) return ''; var h = Number(s.slice(0, 2)), m = s.slice(3); var ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m === '00' ? '' : ':' + m) + ' ' + ap; }
@@ -288,6 +305,27 @@
     return 'Your ' + (TIPIK_AD[k.tipik] || 'breakfast') + ' runs out around ' + bitis + '. Ours lasts until ' + ogle + '.';
   }
 
+  // ---------- Ramazan ----------
+  var AY_KISA = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  function tarihYaz(t) { return Number(t.slice(8)) + ' ' + AY_KISA[Number(t.slice(5, 7)) - 1]; }
+  function sureYaz(d) { var s = Math.floor(d / 60), k = d % 60; return (s ? s + ' saat' : '') + (k ? (s ? ' ' : '') + k + ' dakika' : ''); }
+  function acikmaDk(saat, tokSaat) { return Math.round((dk(saat) + tokSaat * 60) / 15) * 15; }
+  // Oruc gunu cizgisi: imsaktan iftara; dolu kisim sahurun tuttugu sure
+  function orucCiz(on) {
+    var r = on.ramazan, sh = on.ogunler[0], a = dk(r.imsak), b = dk(r.iftar);
+    var satir = function (ad, saat) {
+      var bit = acikmaDk(sh.saat, saat), o = Math.max(0, Math.min(100, (bit - a) / (b - a) * 100));
+      return '<div class="tp-or"><span>' + ad + '</span><div class="ray"><i style="width:' + o + '%"></i></div><b>' + ekle(sh.saat, saat) + '</b></div>';
+    };
+    return '<div class="tp-oruc">' + (r.tipikSaat ? satir('Her zamanki sahurun, aynı kaloride', r.tipikSaat).replace('tp-or"', 'tp-or eski"') : '') + (sh.tokSaat ? satir('Plandaki sahurun', sh.tokSaat) : '') +
+      '<div class="tp-or uc"><span></span><div>İmsak ' + r.imsak + '</div><b>İftar ' + r.iftar + '</b></div><p>' + esc(r.sehir) + ', ' + tarihYaz(r.tarih) + '. Saatler yaklaşık; çizginin dolu kısmı tok kaldığın süre.</p></div>';
+  }
+  function ramazanBaslik(on) {
+    var r = on.ramazan, sh = on.ogunler[0]; if (!sh.tokSaat) return 'Ramazan planın hazır';
+    var fark = r.tipikSaat ? Math.round((sh.tokSaat - r.tipikSaat) * 60 / 15) * 15 : 0;
+    return fark >= 30 ? 'Sahurun seni ' + sureYaz(fark) + ' daha geç acıktırsın' : 'İlk sahurun ' + ekle(sh.saat, sh.tokSaat) + ' civarına kadar tutar';
+  }
+
   // Zayiflama ignesi (GLP-1) kullananlar icin: ACLM/ASN/OMA/TOS ortak tavsiyesi, 2025
   function igneNotu() {
     return '<ul class="tp-igne">' +
@@ -302,14 +340,14 @@
   function sonucCiz(id, s) {
     var on = s.onizleme;
     var ogunler = on && on.ogunler ? on.ogunler : [];
-    var igne = !!s.igne;
+    var igne = !!s.igne, rmz = !!(on && on.ramazan);
     var liste = ogunler.map(function (o) {
       return '<div class="tp-ogun"><div class="saat">' + saat12(o.saat) + '</div><div><div class="tp-parca"><span class="bos"></span><div class="ad">' + (OGUN[o.ogun] || 'Meal') + ' · Chosen dish<small>' + o.kcal + ' kcal · ' + o.protein + ' g protein</small></div></div></div></div>';
     }).join('');
     sonuc.innerHTML = '<div class="tp-kutu">' +
       '<p class="tp-acik" style="margin:0">Your daily targets</p>' +
-      '<h2 class="tp-soru" style="margin-top:4px">' + esc(igne ? 'Small meals every 3 to 4 hours, protein first' : baslikCumlesi(on)) + '</h2>' +
-      (igne ? igneNotu() : zamanCiz(on)) +
+      '<h2 class="tp-soru" style="margin-top:4px">' + esc(rmz ? ramazanBaslik(on) : igne ? 'Small meals every 3 to 4 hours, protein first' : baslikCumlesi(on)) + '</h2>' +
+      (rmz ? orucCiz(on) : igne ? igneNotu() : zamanCiz(on)) +
       '<div class="tp-hedefler"><div><b>' + s.gunluk.kcal.toLocaleString('en-US') + '</b><span>kcal a day</span></div><div><b>' + s.gunluk.protein + ' g</b><span>protein</span></div><div><b>' + s.ogunSayisi + '</b><span>meals</span></div></div>' +
       '<p class="tp-acik">Fat ' + s.gunluk.yag + ' g · Carbs ' + s.gunluk.karbonhidrat + ' g · Fiber ' + s.gunluk.lif + ' g</p>' +
       '<div class="tp-kilit"><div class="bulanik">' + liste + '</div><div class="ust">7-day plan, meal by meal</div></div>' +
@@ -423,7 +461,7 @@
   // Uc secenek de uymuyorsa ayni ogunun el olcusuyle kurali. Protein hedeften (175 cm'lik avuc ici ~27 g), kalan kalori
   // pilav ya da ekmege yazilir; salata ve yag sabit. el.js'teki "Senin tabagin" ile ayni olcu.
   function kuralCiz(o, s) {
-    if (P.diyet || !o.hedef || (o.ogun !== 'ogle' && o.ogun !== 'aksam')) return '';
+    if (P.diyet || !o.hedef || (o.ogun !== 'ogle' && o.ogun !== 'aksam' && o.ogun !== 'iftar')) return '';
     var b = P.boy, k = b >= 120 && b <= 230 ? Math.max(0.75, Math.min(1.35, Math.pow(175 / b, 2))) : 1;
     var yarim = function (x, enAz, enCok) { return ceyrek(Math.max(enAz, Math.min(enCok, Math.round(x * 2) / 2))); };
     var et = yarim(o.hedef.protein / 27 * k, 0.5, 3), karb = yarim((o.hedef.kcal - o.hedef.protein * 7.5 - 180) / 200, 0.5, 3);
@@ -431,6 +469,10 @@
   }
   function tutarYaz(o, s, son) {
     if (P.igne) return '';
+    if (o.ogun === 'sahur') {
+      var kal = dk(P.gunler[gun].iftar) - acikmaDk(o.saat, s.toplam.tokSaat);
+      return '<b>' + ekle(o.saat, s.toplam.tokSaat) + ' civarına kadar tutar</b>' + (kal > 0 ? 'İftara ' + sureYaz(Math.round(kal / 15) * 15) + ' kalır · ' : '');
+    }
     var tr = D.dil === 'tr', t = saatYaz(s.toplam.tokSaat);
     if (o.saat && !son) return '<b>' + (tr ? saat12(ekle(o.saat, s.toplam.tokSaat)) + ' civarına kadar tutar' : 'Holds you until about ' + saat12(ekle(o.saat, s.toplam.tokSaat))) + '</b>';
     return '<b>' + (tr ? 'Yaklaşık ' + t.replace('.', ',') + ' saat tutar' : 'Full for about ' + t + ' h') + '</b>';
@@ -445,7 +487,7 @@
 
   var P = null, planId = null, gun = 0, secili = {}, isaret = {}, acikTarif = {};
   // Secilen alternatifler ve listede isaretlenenler bu cihazda, plan ve hafta basina saklanir
-  function depo(on) { return on + planId + '_' + (P.hafta || 0); }
+  function depo(on) { return on + planId + '_' + (P.ramazan ? 'r' : '') + (P.hafta || 0); }
   function durumOku() {
     secili = {}; isaret = {}; acikTarif = {};
     try { secili = JSON.parse(oku(depo('pr_sec_')) || '{}') || {}; isaret = JSON.parse(oku(depo('pr_liste_')) || '{}') || {}; } catch (e) { secili = {}; isaret = {}; }
@@ -479,6 +521,7 @@
   }
 
   // ---------- alisveris listesi: o an secili ogunlerden ----------
+  function gunYaz(a) { return P.ramazan ? a.map(function (x) { return tarihYaz(P.gunler[x - 1].tarih); }).join(', ') : M.gunYaz(a); }
   function listeTopla() {
     var harita = {}, dizi = [];
     P.gunler.forEach(function (g, gi) {
@@ -520,12 +563,12 @@
     var h = '<h3 class="tp-lb">' + M.listeBaslik + '</h3><p class="tp-acik">' + M.listeNot + '</p>';
     if (L.pisen.length) h += '<h4 class="tp-lg">' + M.pisir + '</h4>' + L.pisen.map(function (k) {
       var id = k.p.id.slice(0, 8);
-      return '<div class="tp-ly"><b>' + esc(k.p.ad) + '</b><small>' + esc(miktarYaz(k)) + ' ' + M.buHafta + ' · ' + M.gunYaz(k.gunler) + '</small><small>' + esc(k.not) + '</small>' +
+      return '<div class="tp-ly"><b>' + esc(k.p.ad) + '</b><small>' + esc(miktarYaz(k)) + ' ' + M.buHafta + ' · ' + gunYaz(k.gunler) + '</small><small>' + esc(k.not) + '</small>' +
         k.t.malzemeler.map(function (m, i) { var a = 'm:' + id + ':' + i; return '<label class="tp-lm">' + kutu(a) + '<span>' + esc(m.ad) + '</span><span>' + esc(m.miktar || '') + '</span></label>'; }).join('') + '</div>';
     }).join('');
     if (L.kalan.length) h += '<h4 class="tp-lg">' + M.diger + '</h4><p class="tp-acik">' + M.digerNot + '</p><div class="tp-ly">' + L.kalan.map(function (k) {
       var a = 'd:' + k.p.id.slice(0, 8);
-      return '<label class="tp-lm">' + kutu(a) + '<span>' + esc(k.p.ad) + '<small>' + M.gunYaz(k.gunler) + '</small></span><span>' + esc(miktarYaz(k)) + '</span></label>';
+      return '<label class="tp-lm">' + kutu(a) + '<span>' + esc(k.p.ad) + '<small>' + gunYaz(k.gunler) + '</small></span><span>' + esc(miktarYaz(k)) + '</span></label>';
     }).join('') + '</div>';
     return h + '<button type="button" class="tp-kopya" data-kopyala>' + M.kopyala + '</button>';
   }
@@ -534,7 +577,7 @@
     if (L.pisen.length) {
       s.push(M.pisir + ':');
       L.pisen.forEach(function (k) {
-        s.push(k.p.ad + ' (' + miktarYaz(k) + ' ' + M.buHafta + ', ' + M.gunYaz(k.gunler) + ')');
+        s.push(k.p.ad + ' (' + miktarYaz(k) + ' ' + M.buHafta + ', ' + gunYaz(k.gunler) + ')');
         s.push('  ' + k.not);
         k.t.malzemeler.forEach(function (m) { s.push('  - ' + m.ad + (m.miktar ? ': ' + m.miktar : '')); });
         s.push('');
@@ -558,15 +601,22 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin).then(tamam, eski); else eski();
   }
 
+  // Ramazan duzeni: bayrama kadar plan sahibi acip kapatabilir; kapatinca normal haftasi geri gelir
+  function ramazanAyar() {
+    if (!P.ramazanVar || !V) return '';
+    return '<div class="tp-ayar"><div><b>Ramazan düzeni</b><small>Sahur, iftar ve gece öğünü. Yalnızca Türk yemekleri.</small></div>' +
+      '<div class="tp-birim" role="group" aria-label="Ramazan düzeni"><button type="button" data-ramazan="1" class="' + (P.ramazan ? 'on' : '') + '">Açık</button><button type="button" data-ramazan="0" class="' + (P.ramazan ? '' : 'on') + '">Kapalı</button></div></div>' +
+      (P.ramazan ? '<div class="tp-ayar"><div><b>Şehrin</b><small>İmsak ve iftar saatleri yaklaşıktır. Orucunu Diyanet’in vakitlerine göre tut.</small></div><select data-sehir aria-label="Şehrin">' + ilSecenek(P.sehir) + '</select></div>' : '');
+  }
   function ayarCiz() {
-    if (P.artan === undefined) return '';
-    return '<div class="tp-ayar"><div><b>' + M.artanAyar + '</b><small>' + M.artanNot + '</small></div>' +
+    if (P.artan === undefined) return ramazanAyar();
+    return ramazanAyar() + '<div class="tp-ayar"><div><b>' + M.artanAyar + '</b><small>' + M.artanNot + '</small></div>' +
       '<div class="tp-birim" role="group" aria-label="' + M.artanAyar + '"><button type="button" data-artan="1" class="' + (P.artan ? 'on' : '') + '">' + M.artanAcik + '</button><button type="button" data-artan="0" class="' + (P.artan ? '' : 'on') + '">' + M.artanKapali + '</button></div></div>';
   }
 
   function planCiz() {
     var sekme = '<button type="button" data-gun="liste" class="' + (gun === 'liste' ? 'on' : '') + '">' + M.tabListe + '</button>' +
-      P.gunler.map(function (x, i) { return '<button type="button" data-gun="' + i + '" class="' + (i === gun ? 'on' : '') + '">Day ' + (i + 1) + '</button>'; }).join('');
+      P.gunler.map(function (x, i) { if (x.tarih) return '<button type="button" data-gun="' + i + '" class="' + (i === gun ? 'on' : '') + '">' + tarihYaz(x.tarih) + '</button>'; return '<button type="button" data-gun="' + i + '" class="' + (i === gun ? 'on' : '') + '">Day ' + (i + 1) + '</button>'; }).join('');
     var ic;
     if (gun === 'liste') ic = listeCiz();
     else {
@@ -592,6 +642,16 @@
           (!sofra && secenekler.length > 1 ? '<button type="button" data-degis="' + anahtar + '">Swap (' + (sec + 1) + '/' + secenekler.length + ')</button>' : '') + '</div>' + (sofra ? kuralCiz(o, s) : '') + '</div></div>';
       }).join('');
       ic += '<div class="tp-toplam"><span>Day total</span><span>' + Math.round(top.kcal) + ' kcal · ' + Math.round(top.protein) + ' g protein</span></div>';
+    }
+    if (P.ramazan) {
+      var rg = P.gunler[gun === 'liste' ? 0 : gun], kac = V.ramazanGunu(rg.tarih) + 1;
+      planEl.innerHTML = '<div class="tp-kutu tp-gece"><div class="tp-gece-ust"><p>' + (gun === 'liste' ? (P.hafta + 1) + '. haftanın listesi' : 'Ramazan’ın ' + kac + '. günü') + '</p><h2>Ramazan Tok Planın</h2>' +
+        '<div class="tp-vakit"><span>İmsak<b>' + rg.imsak + '</b></span><i></i><span>İftar<b>' + rg.iftar + '</b></span></div><p class="tp-gunluk">Günde ' + P.gunluk.kcal.toLocaleString('tr-TR') + ' kcal · ' + P.gunluk.protein + ' g protein · ' + V.ILLER[P.sehir][0] + '</p></div>' +
+        '<div class="tp-gunler">' + sekme + '</div>' + ic + ayarCiz() + '</div>' +
+        '<p class="tp-not">Suyunu iftar ile sahur arasına yay. Oruçluyken başın döner ya da fenalaşırsan zorlama, doktoruna danış.</p>' +
+        '<p class="tp-not"><button type="button" class="tp-yeniden" data-basla="ramazan">Cevaplarımı değiştir, planı yeniden kur</button></p>';
+      if (planEl.hidden) goster(planEl);
+      return;
     }
     planEl.innerHTML = '<div class="tp-kutu"><p class="tp-acik" style="margin:0">Week ' + ((P.hafta || 0) + 1) + ' · ' + P.gunluk.kcal.toLocaleString('en-US') + ' kcal · ' + P.gunluk.protein + ' g protein a day</p>' +
       '<h2 class="tp-soru" style="margin-top:4px">Your Stay Full Plan</h2>' + (P.igne ? '<p class="tp-acik">Small meals, protein first. Stop when you\u2019re full, but try not to skip a meal.</p>' : '') + '<div class="tp-gunler">' + sekme + '</div>' + ic + ayarCiz() + '</div>' +
@@ -628,9 +688,15 @@
       izle('tp_artan', { acik: t.dataset.artan });
       return planYukle(planId, null, t.dataset.artan);
     }
+    if (t.dataset.ramazan) {
+      if ((t.dataset.ramazan === '1') === !!P.ramazan) return;
+      izle('tp_ramazan', { acik: t.dataset.ramazan });
+      return planYukle(planId, null, null, '&ramazan=' + t.dataset.ramazan + '&sehir=' + (P.sehir || D.sehir));
+    }
     if (t.hasAttribute('data-kopyala')) return kopyala(t);
   });
   planEl.addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-sehir')) { sakla('pr_sehir', e.target.value); return planYukle(planId, null, null, '&sehir=' + e.target.value); }
     var a = e.target && e.target.dataset && e.target.dataset.isaret; if (!a || !P) return;
     if (e.target.checked) isaret[a] = 1; else delete isaret[a];
     durumYaz();
@@ -649,10 +715,10 @@
   }
 
   // artan: '0' | '1' verilirse "bir pisir iki ye" ayari degisir ve hafta yeniden kurulur
-  function planYukle(id, checkoutId, artan) {
+  function planYukle(id, checkoutId, artan, ek) {
     var h = {}; var a = oku('pr_plan_' + id); if (a) h['x-plan-anahtar'] = a;
     var o = oturum(); if (o) h.Authorization = 'Bearer ' + o;
-    var url = '/api/plan?id=' + encodeURIComponent(id) + (checkoutId ? '&checkout_id=' + encodeURIComponent(checkoutId) : '') + (artan ? '&artan=' + artan : '');
+    var url = '/api/plan?id=' + encodeURIComponent(id) + (checkoutId ? '&checkout_id=' + encodeURIComponent(checkoutId) : '') + (artan ? '&artan=' + artan : '') + (ek || '');
     planEl.innerHTML = '<div class="tp-kutu"><p>Loading your plan…</p></div>'; goster(planEl);
     fetch(url, { headers: h }).then(function (r) { return r.json(); }).then(function (s) {
       if (s.engel) return engelGoster(s.engel);
@@ -662,6 +728,8 @@
         P = s; planId = id; sakla('pr_plan_acik', id);
         if (artan) { secili = {}; isaret = {}; durumYaz(); } else { gun = 0; izle('tp_plan_acildi'); }
         durumOku();
+        if (P.ramazan) { var bg = P.gunler.map(function (x) { return x.tarih; }).indexOf(V.bugunTr()); gun = bg > 0 ? bg : 0; }
+        else if (ek) gun = 0;
         return planCiz();
       }
       if (s.gunluk) return sonucCiz(id, s);
@@ -671,20 +739,26 @@
 
   // ---------- baslangic ----------
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-basla]')) {
+    var bs = e.target.closest('[data-basla]');
+    if (bs) {
+      D.ramazan = !!V && bs.dataset.basla === 'ramazan'; if (D.ramazan && D.hedef === 'igne') D.hedef = null;
       // Plandan gelindiyse eski cevaplar dolu acilir, yalnizca degisecek olan degistirilir
       var c = P && P.cevap;
       if (c) {
         ['hedef', 'cinsiyet', 'yas', 'boy', 'kilo', 'aktivite', 'kalkis', 'yatis', 'birim'].forEach(function (k) { if (c[k] != null) D[k] = c[k]; });
         D.diyet = c.diyet || null; D.alerjen = (c.alerjen || []).slice(); D.kahvalti = c.kahvalti || null;
         D.sevKahvalti = ((c.sevilen || {}).kahvalti || []).slice(); D.sevAna = ((c.sevilen || {}).ana || []).slice();
+        if (c.sehir) D.sehir = Number(c.sehir);
       }
-      adim = 0; izle('tp_basla'); anketCiz(); goster(anket); }
+      adimKur(); adim = 0; izle('tp_basla', D.ramazan ? { tur: 'ramazan' } : {}); anketCiz(); goster(anket); }
   });
   var q = new URLSearchParams(location.search);
   var id = q.get('id');
+  // /ramazan sayfasindan gelen: plani varsa Ramazan duzeni acilir, yoksa anket dogrudan baslar
+  var rmzGelen = !!V && D.dil === 'tr' && q.get('ramazan') === '1' && V.ramazanAcikMi();
   if (id && /^[0-9a-f-]{36}$/.test(id)) planYukle(id, q.get('checkout_id'));
-  else if (sonPlan()) planYukle(sonPlan()); // adres cubugunda plan yok ama bu cihazda acilmis plan var
+  else if (sonPlan()) planYukle(sonPlan(), null, null, rmzGelen ? '&ramazan=1&sehir=' + D.sehir : ''); // adres cubugunda plan yok ama bu cihazda acilmis plan var
+  else if (rmzGelen) { D.ramazan = true; adimKur(); izle('tp_basla', { tur: 'ramazan' }); anketCiz(); goster(anket); }
   else if (oturum()) {
     fetch('/api/plan?son=1', { headers: { Authorization: 'Bearer ' + oturum() } }).then(function (r) { return r.json(); }).then(function (s) {
       if (s.id && s.anahtar && !giris.hidden) { sakla('pr_plan_' + s.id, s.anahtar); planYukle(s.id); }

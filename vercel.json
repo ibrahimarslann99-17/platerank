@@ -72,6 +72,10 @@
       "destination": "/api/yontem?p=endeks"
     },
     {
+      "source": "/ramazan",
+      "destination": "/api/yontem?p=ramazan"
+    },
+    {
       "source": "/zayiflama-ignesi",
       "destination": "/api/yontem?p=igne"
     },
