@@ -1,6 +1,7 @@
 // /sitemap-yemekler.xml → yemek dizini + her yemek sayfası
 const { veri, SITE } = require('./_veri.js');
 const { kiyasHazirla } = require('./_kiyas_veri.js');
+const { trIndekste } = require('./_indeks_cift.js');
 const { LISTELER } = require('./_listeler.js');
 const ICERIK = require('./_icerik.js');
 const { IGNE_SLUG, IGNE_GUNCELLEME } = require('./_igne_sayfa.js');
@@ -30,7 +31,7 @@ ${REHBER_SLUGLAR.map((s) => url(`${SITE}/ramazan/${s}`, REHBER_GUNCELLEME)).join
 ${url(`${SITE}/${IGNE_SLUG}`, IGNE_GUNCELLEME)}
 ${LISTELER.map((t) => url(`${SITE}/liste/${t.slug}`, sonGuncelleme)).join('\n')}
 ${url(`${SITE}/kiyas`, sonGuncelleme)}
-${[...kiyasHazirla(d).ciftler.values()].map((c) => url(`${SITE}/kiyas/${c.slug}`, [gun(c.a.updated_at || c.a.created_at), gun(c.b.updated_at || c.b.created_at), '2026-11-14'].filter(Boolean).sort().pop())).join('\n')}
+${[...kiyasHazirla(d).ciftler.values()].filter(trIndekste).map((c) => url(`${SITE}/kiyas/${c.slug}`, [gun(c.a.updated_at || c.a.created_at), gun(c.b.updated_at || c.b.created_at), '2026-11-14'].filter(Boolean).sort().pop())).join('\n')}
 ${d.sirali.filter((y) => !y.kanonikSlug).map((y) => { const t = gun(y.updated_at || y.created_at); return url(`${SITE}/yemek/${y.slug}`, ICERIK[y.slug] && (!t || t < ICERIK_TARIHI) ? ICERIK_TARIHI : t); }).join('\n')}
 </urlset>`;
     return new Response(xml, {

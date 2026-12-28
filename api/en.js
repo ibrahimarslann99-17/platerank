@@ -11,6 +11,7 @@
 const { veri, yakinSlug, esc, LIG_RENK, SITE, HALK_ESIK, kaloriKarsiligi, siviTur } = require('./_veri.js');
 const { CSS, ONBELLEK, yanit, surgu, GECIS } = require('./_sablon.js');
 const { enHazirla, ciftSlug, saatYaz, saatEk, dkYaz, CUISINES, CUISINE, TIER } = require('./_en_veri.js');
+const { enIndekste } = require('./_indeks_cift.js');
 const { tokPlanSayfasi } = require('./_tokplan_sayfa.js');
 const { uygulamaEn } = require('./_uygulama_en.js');
 const { tarifCek, tarifHtml, tarifLd } = require('./_tarif.js');
@@ -416,7 +417,7 @@ ${digerleri.length ? `<h2>More comparisons</h2><ul class="liste">${digerleri.map
       },
     ],
   };
-  return sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel: k.gorsel, robots: null });
+  return sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel: k.gorsel, robots: enIndekste(c) ? null : 'noindex, follow' });
 }
 
 // ---------- dizin, ana sayfa, yöntem ----------
@@ -571,7 +572,7 @@ function sitemap(d, e) {
   const son = e.yemekler.reduce((m, y) => { const t = gun(y.updated_at || y.created_at); return t && t > m ? t : m; }, '2026-10-17');
   const url = (loc, lastmod) => `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
   const yemekler = e.sirali.filter((y) => !y.kanonik);
-  const ciftler = [...e.ciftler.values()];
+  const ciftler = [...e.ciftler.values()].filter(enIndekste);
   const enGec = (...l) => l.map(gun).filter(Boolean).sort().pop() || son;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

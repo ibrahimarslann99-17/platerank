@@ -5,6 +5,7 @@
 const { veri, esc, saatYaz, dkYaz, LIG_BILGI, LIG_RENK, SITE } = require('./_veri.js');
 const { sayfa, yanit } = require('./_sablon.js');
 const { kiyasHazirla, kiyasMetni } = require('./_kiyas_veri.js');
+const { trIndekste } = require('./_indeks_cift.js');
 
 const EK_CSS = `
 .tokcevap{display:flex;gap:16px;align-items:center;background:var(--forest);color:#fff;border-radius:22px;padding:16px 18px;margin:0 0 16px}
@@ -144,7 +145,7 @@ ${digerleri.length ? `<h2>Başka karşılaştırmalar</h2><ul class="liste">${di
       ] },
     ],
   };
-  return sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel: k.gorsel || z.gorsel, ekCss: EK_CSS });
+  return sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel: k.gorsel || z.gorsel, ekCss: EK_CSS, robots: trIndekste(c) ? null : 'noindex, follow' });
 }
 
 function dizinSayfasi(e) {

@@ -96,7 +96,7 @@ else if(p==='/tok-plan'||p==='/en/plan')n='tok_plan';
 window.va('event',{name:'seo_gecis',data:{nereye:n,yer:a.closest('header.top')?'ust':a.closest('footer')?'alt':'govde'}});
 }catch(x){}});</script>`;
 
-function sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel, ekCss, alternatlar }) {
+function sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel, ekCss, alternatlar, robots }) {
   const og = ogGorsel ? SITE + ogGorsel : `${SITE}/og-v2.png`;
   return `<!doctype html>
 <html lang="tr">
@@ -106,7 +106,7 @@ function sayfa({ baslik, aciklama, kanonik, govde, jsonld, ogGorsel, ekCss, alte
 <title>${esc(baslik)}</title>
 <meta name="description" content="${esc(aciklama)}">
 <link rel="canonical" href="${kanonik}">
-${(alternatlar || []).map((a) => `<link rel="alternate" hreflang="${a.dil}" href="${a.href}">`).join('\n')}
+${robots ? `<meta name="robots" content="${robots}">\n` : ''}${(alternatlar || []).map((a) => `<link rel="alternate" hreflang="${a.dil}" href="${a.href}">`).join('\n')}
 <meta name="theme-color" content="#E6EFE8">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PlateRank">
