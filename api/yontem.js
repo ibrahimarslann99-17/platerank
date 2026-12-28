@@ -7,6 +7,7 @@ const { sayfa, yanit } = require('./_sablon.js');
 const { endeksSayfasi, endeksCsv } = require('./_endeks_sayfa.js');
 const { igneSayfasi } = require('./_igne_sayfa.js');
 const { ramazanSayfasi } = require('./_ramazan_sayfa.js');
+const { rehberSayfasi } = require('./_ramazan_rehber.js');
 
 function yontemSayfasi(d) {
   const saatli = d.yemekler.filter((y) => y.saat != null);
@@ -100,6 +101,10 @@ module.exports = {
       return yanit('<!doctype html><meta charset="utf-8"><title>PlateRank</title><p>Şu an yüklenemedi, birazdan tekrar dene. <a href="/">Ana sayfa</a></p>', 503, 'no-store');
     }
     if (p === 'endeks') return yanit(endeksSayfasi(d));
+    if (p === 'ramazan' && new URL(request.url).searchParams.get('s')) {
+      const h = rehberSayfasi(new URL(request.url).searchParams.get('s'), d);
+      return h ? yanit(h) : yanit('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sayfa bulunamadı · PlateRank</title><p>Bu sayfa yok. <a href="/ramazan">Ramazan sayfasına git</a></p>', 404, 'public, max-age=0, s-maxage=600');
+    }
     if (p === 'ramazan') return yanit(ramazanSayfasi(d), 200, 'public, max-age=0, s-maxage=3600');
     if (p === 'igne') return yanit(igneSayfasi(d));
     if (p === 'csv') {

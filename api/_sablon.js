@@ -79,7 +79,7 @@ function surgu(saat, renk, etiket = ['1 SA', '5 SA', ',']) {
 }
 
 // SEO sayfalarından (yemek, liste, kıyas...) site içi geçişleri ölçer: Vercel Analytics'te "seo_gecis".
-// nereye: ana_site | bildir | yemek | yemek_dizini | kiyas | liste | tok_plan | dil | diger. yer: ust | govde | alt.
+// nereye: ana_site | ramazan | bildir | yemek | yemek_dizini | kiyas | liste | tok_plan | dil | diger. yer: ust | govde | alt.
 // Pro planda event başına en çok 2 alan var; çıkılan sayfa zaten requestPath olarak kaydediliyor.
 const GECIS = `<script>document.addEventListener('click',function(e){try{
 var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
@@ -90,6 +90,7 @@ else if(p==='/'||p==='/en')n=u.searchParams.has('bildir')?'bildir':'ana_site';
 else if(p==='/yemek'||p==='/en/food')n='yemek_dizini';
 else if(p.indexOf('/yemek/')===0||p.indexOf('/en/food/')===0)n='yemek';
 else if(p.indexOf('/kiyas')===0||p.indexOf('/en/vs/')===0)n='kiyas';
+else if(p.indexOf('/ramazan')===0)n='ramazan';
 else if(p.indexOf('/liste')===0)n='liste';
 else if(p==='/tok-plan'||p==='/en/plan')n='tok_plan';
 window.va('event',{name:'seo_gecis',data:{nereye:n,yer:a.closest('header.top')?'ust':a.closest('footer')?'alt':'govde'}});

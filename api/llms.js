@@ -21,6 +21,10 @@ function metin(d) {
 
 ## Rehberler
 
+- [Ramazan: sahurda ne yersen kaçta acıkırsın?](${SITE}/ramazan): sahur tabaklarının tahmini tokluk süresi, 81 il için yaklaşık imsak ve iftar saatleri
+- [29 günlük iftar menüsü](${SITE}/ramazan/iftar-menusu): her gün için çorba, ana yemek, yanı ve tatlısı; kalori ve proteiniyle
+- [7 günlük tok tutan sahur menüsü](${SITE}/ramazan/sahur-menusu), [pratik sahur](${SITE}/ramazan/pratik-sahur), [susatmayan sahur](${SITE}/ramazan/susatmayan-sahur)
+- [Ramazan tatlılarının kalorisi](${SITE}/ramazan/ramazan-tatlilari-kalori), [Ramazan'da kilo almamak](${SITE}/ramazan/kilo-almamak)
 - [Zayıflama iğnesi kullanırken ne yemeli?](${SITE}/zayiflama-ignesi): Ozempic, Wegovy, Mounjaro gibi GLP-1 iğnelerinde günlük protein (boya göre tablo, 1,2-1,6 g/kg), 3-4 saatte bir küçük öğün, kalori alt sınırı, yan etkilere göre beslenme; ACLM/ASN/OMA/TOS 2025 ortak tavsiyesine dayanır
 
 ## Listeler

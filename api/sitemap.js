@@ -4,7 +4,7 @@ const { kiyasHazirla } = require('./_kiyas_veri.js');
 const { LISTELER } = require('./_listeler.js');
 const ICERIK = require('./_icerik.js');
 const { IGNE_SLUG, IGNE_GUNCELLEME } = require('./_igne_sayfa.js');
-const { RAMAZAN_GUNCELLEME } = require('./_ramazan_sayfa.js');
+const { REHBER_SLUGLAR, REHBER_GUNCELLEME } = require('./_ramazan_rehber.js');
 const ICERIK_TARIHI = '2026-10-13'; // elle yazılmış içerik eklenen sayfaların lastmod'u; içerik değişince güncelle
 
 module.exports = {
@@ -25,7 +25,8 @@ ${url(`${SITE}/yemek`, sonGuncelleme)}
 ${url(`${SITE}/liste`, sonGuncelleme)}
 ${url(`${SITE}/yontem`, sonGuncelleme)}
 ${url(`${SITE}/tokluk-endeksi`, sonGuncelleme)}
-${url(`${SITE}/ramazan`, RAMAZAN_GUNCELLEME)}
+${url(`${SITE}/ramazan`, REHBER_GUNCELLEME)}
+${REHBER_SLUGLAR.map((s) => url(`${SITE}/ramazan/${s}`, REHBER_GUNCELLEME)).join('\n')}
 ${url(`${SITE}/${IGNE_SLUG}`, IGNE_GUNCELLEME)}
 ${LISTELER.map((t) => url(`${SITE}/liste/${t.slug}`, sonGuncelleme)).join('\n')}
 ${url(`${SITE}/kiyas`, sonGuncelleme)}

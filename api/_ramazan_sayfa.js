@@ -4,8 +4,8 @@
 const { esc, saatYaz, SITE } = require('./_veri.js');
 const { sayfa } = require('./_sablon.js');
 const V = require('./_vakit.js');
+const { rehberKartlari, REHBER_KART_CSS } = require('./_ramazan_rehber.js');
 
-const GUNCELLEME = '2026-12-27';
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const gunYaz = (t) => `${Number(t.slice(8))} ${AYLAR[Number(t.slice(5, 7)) - 1]}`;
 
@@ -162,6 +162,9 @@ function ramazanSayfasi(d0) {
   <p class="alt">Aynı 300 kaloride tahmini tokluk süresi</p>
   <div class="rz-iki"><div><h3>Uzun tutanlar</h3><ul class="liste">${satirlar(iyi)}</ul></div><div><h3>Çabuk bitenler</h3><ul class="liste">${satirlar(kotu)}</ul></div></div>
 
+  <h2>Ramazan rehberi</h2>
+  ${rehberKartlari()}
+
   <h2>İftarda işini kolaylaştıran üç şey</h2>
   <ul class="sebep">
     <li><b>Hurma ve suyla aç, çorbayla devam et.</b> Çorba midede yer kaplar; ana yemeğe daha sakin geçersin.</li>
@@ -212,7 +215,7 @@ function ramazanSayfasi(d0) {
   return sayfa({
     baslik: `Ramazan ${V.RAMAZAN.yil}: sahurda ne yersen kaçta acıkırsın? · PlateRank`,
     aciklama: 'Sahur tabağını seç, kaçta acıkacağını gör. Sahurda en uzun tok tutan Türk yemekleri, şehrine göre yaklaşık imsak ve iftar saatleri, Ramazan’a özel sahur ve iftar planı.',
-    kanonik: `${SITE}/ramazan`, govde, ekCss: CSS, ogGorsel: '/og-ramazan.png',
+    kanonik: `${SITE}/ramazan`, govde, ekCss: CSS + REHBER_KART_CSS, ogGorsel: '/og-ramazan.png',
     jsonld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'PlateRank', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'Ramazan', item: `${SITE}/ramazan` }] },
       { '@type': 'FAQPage', mainEntity: SSS.map(([s, c]) => ({ '@type': 'Question', name: s, acceptedAnswer: { '@type': 'Answer', text: c } })) },
@@ -220,4 +223,4 @@ function ramazanSayfasi(d0) {
   });
 }
 
-module.exports = { ramazanSayfasi, RAMAZAN_GUNCELLEME: GUNCELLEME };
+module.exports = { ramazanSayfasi };
