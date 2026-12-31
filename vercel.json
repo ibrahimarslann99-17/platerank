@@ -7,7 +7,26 @@
       "includeFiles": "node_modules/**"
     },
     "api/en.js": {
-      "includeFiles": "{index.html,tokplan.js}"
+      "includeFiles": "{index.html,tokplan.js}",
+      "maxDuration": 15
+    },
+    "api/veri.js": {
+      "maxDuration": 15
+    },
+    "api/yemek.js": {
+      "maxDuration": 15
+    },
+    "api/liste.js": {
+      "maxDuration": 15
+    },
+    "api/yontem.js": {
+      "maxDuration": 15
+    },
+    "api/sitemap.js": {
+      "maxDuration": 15
+    },
+    "api/llms.js": {
+      "maxDuration": 15
     }
   },
   "rewrites": [

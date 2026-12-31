@@ -3,6 +3,7 @@
 
 const URL_ = process.env.SUPABASE_URL || 'https://hpxnektzsrdhqzwwkfau.supabase.co';
 const SERVIS = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SURE = 8000; // veritabanı takılırsa istek 5 dakika asılı kalmasın
 
 function basliklar(ekstra = {}) {
   return {
@@ -18,6 +19,7 @@ async function sorgu(yol, { method = 'GET', body, prefer } = {}) {
     method,
     headers: basliklar(prefer ? { Prefer: prefer } : {}),
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(SURE),
   });
   if (!r.ok) throw new Error(`supabase ${method} ${yol}: ${r.status} ${await r.text()}`);
   const t = await r.text();
@@ -30,6 +32,7 @@ async function kullanici(req) {
   if (!h.startsWith('Bearer ')) return null;
   const r = await fetch(`${URL_}/auth/v1/user`, {
     headers: { apikey: SERVIS, Authorization: h },
+    signal: AbortSignal.timeout(SURE),
   });
   return r.ok ? r.json() : null;
 }

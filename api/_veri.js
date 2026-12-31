@@ -1,8 +1,7 @@
 // Yemek sayfaları ve site haritası için ortak veri katmanı.
-// Veri Supabase'in herkese açık (salt-okunur) REST API'sinden gelir; sıcak fonksiyonda 10 dk bellekte tutulur.
+// Veri _kaynak.js'ten gelir (CDN'deki /api/veri, olmazsa depodaki kopya); sayfalar veritabanına gitmez.
 
-const SUPABASE_URL = 'https://hpxnektzsrdhqzwwkfau.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_D1jGcv4slm8P3fBsPpbKOA_WkoH2PjJ';
+const { oku, HALK_ESIK } = require('./_kaynak.js');
 const SITE = 'https://platerank.dev';
 
 // Yemek görselleri: araclar/gorsel_isle.py img/yemek/ altına WebP ve liste.json yazar
@@ -82,37 +81,9 @@ function dkYaz(dk) {
   if (dk < 60) return `${Math.round(dk / 5) * 5} dk`;
   return `${saatYaz(Math.round((dk / 60) * 2) / 2)} saat`;
 }
-const HALK_ESIK = 3; // bu kadar kişi bildirmeden halkın saati gösterilmez (sitedeki RAPOR_ESIK ile aynı)
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-async function supabaseCek() {
-  const kolonlar = 'id,ad,mutfak,kcal,doyuruculuk,protein,lif,yag,seker,tur,kaynak,sadece_malzeme,el_tur,el_miktar,created_at,updated_at';
-  const sonuc = [];
-  for (let bas = 0; bas < 20000; bas += 1000) {
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/yemekler?select=${kolonlar}&yayinda=eq.true&order=created_at.asc,id.asc`,
-      { headers: { apikey: SUPABASE_KEY, Range: `${bas}-${bas + 999}` } }
-    );
-    if (!r.ok) throw new Error('Supabase ' + r.status);
-    const parca = await r.json();
-    sonuc.push(...parca);
-    if (parca.length < 1000) break;
-  }
-  return sonuc;
-}
-
-// Meclis-i Mide: yiyenlerin bildirdiği saatlerin medyanı (girişli oy tam, girişsiz yarım ağırlık).
-// Hata verirse sayfalar hesapla devam eder.
-async function meclisCek() {
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/meclis_ozet?select=yemek_id,saatli,medyan_dk&saatli=gte.${HALK_ESIK}`,
-      { headers: { apikey: SUPABASE_KEY, Range: '0-4999' } });
-    if (!r.ok) return [];
-    return await r.json();
-  } catch (e) { return []; }
 }
 
 // Ham satırları sayfa modeline çevirir: slug, sıra, lig.
@@ -157,12 +128,10 @@ function hazirla(satirlar, meclis = []) {
 }
 
 let onbellek = null;
-let onbellekZaman = 0;
+let onbellekHam = null;
 async function veri() {
-  if (onbellek && Date.now() - onbellekZaman < 10 * 60 * 1000) return onbellek;
-  const [satirlar, meclis] = await Promise.all([supabaseCek(), meclisCek()]);
-  onbellek = hazirla(satirlar, meclis);
-  onbellekZaman = Date.now();
+  const ham = await oku('yemek');
+  if (ham !== onbellekHam) { onbellek = hazirla(ham.yemekler, ham.meclis); onbellekHam = ham; }
   return onbellek;
 }
 

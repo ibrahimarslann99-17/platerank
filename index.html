@@ -1685,6 +1685,18 @@ async function tumunuCek(sorgu){
     if(!data || data.length < SAYFA) return {data:hepsi, error:null};
   }
 }
+// Veritabanı takılırsa liste /api/veri'den (CDN), o da yoksa depodaki kopyadan gelir. İngilizcede adlar prEnCev ile çevrilir.
+let dbKapaliBitis = 0, yedekSoz = null;
+async function yedekListe(cid){
+  try{
+    const al = u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });
+    if(!yedekSoz) yedekSoz = al('/api/veri').catch(()=>al('/veri/yemekler.json'));
+    let l = (await yedekSoz).yemekler;
+    if(window.prEnCev) l = l.map(window.prEnCev).filter(Boolean);
+    if(cid !== 'hepsi') l = l.filter(f=>f.mutfak === cid);
+    return l.slice().sort((a,b)=> b.doyuruculuk - a.doyuruculuk || (a.id < b.id ? -1 : 1));
+  }catch(e){ yedekSoz = null; console.error('yedek liste gelmedi', e); return null; }
+}
 async function loadCuisine(cid, force){
   if(foodCache[cid] && !force) return;
   const sorgu = ()=>{
@@ -1692,7 +1704,12 @@ async function loadCuisine(cid, force){
     if(cid !== 'hepsi') qy = qy.eq('mutfak', cid);
     return qy.order('doyuruculuk',{ascending:false}).order('id',{ascending:true});
   };
-  const {data: foods, error} = await tumunuCek(sorgu);
+  let foods = null, error = null;
+  if(Date.now() > dbKapaliBitis){
+    ({data: foods, error} = await Promise.race([tumunuCek(sorgu), new Promise(r=>setTimeout(()=>r({data:null, error:new Error('veritabanı 7 sn cevap vermedi')}), 7000))]));
+    if(error) dbKapaliBitis = Date.now() + 60000;
+  }else error = new Error('veritabanı kapalı, kopya deneniyor');
+  if(error){ const y = await yedekListe(cid); if(y){ foods = y; error = null; } }
   if(error){
     console.error(error);
     loadFailed[cid] = true;

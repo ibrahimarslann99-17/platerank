@@ -1,27 +1,17 @@
-// Yemek sayfalarındaki "nasıl yapılır" bölümü: tarifler tablosundan okur, HTML ve schema.org Recipe üretir.
+// Yemek sayfalarındaki "nasıl yapılır" bölümü: tarifleri _kaynak.js'ten okur, HTML ve schema.org Recipe üretir.
 const { SITE } = require('./_veri.js');
+const { oku } = require('./_kaynak.js');
 
-const SUPABASE_URL = 'https://hpxnektzsrdhqzwwkfau.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_D1jGcv4slm8P3fBsPpbKOA_WkoH2PjJ';
-const OMUR = 10 * 60 * 1000;
-const onbellek = new Map(); // `${id}:${dil}` -> { t, zaman }
+const harita = {}; // dil -> { ham, m: yemek_id -> tarif }
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 async function tarifCek(id, dil) {
-  const k = `${id}:${dil}`;
-  const o = onbellek.get(k);
-  if (o && Date.now() - o.zaman < OMUR) return o.t;
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/tarifler?select=sure_dk,kisi,zorluk,malzemeler,adimlar,tok_ipucu,updated_at&yemek_id=eq.${id}&dil=eq.${dil}`,
-      { headers: { apikey: SUPABASE_KEY } });
-    if (!r.ok) return o ? o.t : null;
-    const t = (await r.json())[0] || null;
-    onbellek.set(k, { t, zaman: Date.now() });
-    return t;
-  } catch (e) { return o ? o.t : null; }
+  const ham = await oku('tarif-' + dil);
+  if (!harita[dil] || harita[dil].ham !== ham) harita[dil] = { ham, m: new Map(ham.tarifler.map((t) => [t.yemek_id, t])) };
+  return harita[dil].m.get(id) || null;
 }
 
 const ZORLUK = { tr: { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' }, en: { kolay: 'Easy', orta: 'Medium', zor: 'Hard' } };

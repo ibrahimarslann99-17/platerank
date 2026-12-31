@@ -69,6 +69,7 @@ function prEnKanca(sb){
   var EN = window.PR_EN || {}, N = Object.keys(EN).length;
   function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,''); }
   function cev(y){ if(!y || !y.id) return y; var e = EN[y.id]; if(!e) return null; if(!('ad' in y)) return y; var z = Object.assign({}, y); z.ad_tr = y.ad; z.ad = e[0]; return z; }
+  window.prEnCev = cev;
   function sonuc(r){
     if(!r) return r;
     if(Array.isArray(r.data)) r.data = r.data.map(cev).filter(Boolean);
