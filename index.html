@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="p:domain_verify" content="8c7b355bf265813745fbefbe118f6d4f"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#E6EFE8">
+<meta name="theme-color" content="#14121C">
 <title>En Doyurucu Yiyecekler Listesi · PlateRank Doyuruculuk Sıralaması</title>
 <meta name="description" content="En doyurucu yiyecekler hangileri? PlateRank 600'den fazla yemeği kalori başına doyuruculuğa göre sıralar: haşlanmış patates, yumurta, mercimek çorbası ve diğerleri. Tokluk skoru, şeker şoku ve tekrar acıkma süresiyle.">
 <meta name="google-site-verification" content="DA4LCJJrx91EhcBN-fPe9y7T-xFVhSIANzDCDkHhYd8">
@@ -472,25 +472,7 @@ body.arama #stickybar, body.profil #stickybar{display:none;}
 body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 
 /* ana ekran vitrini */
-.hero{position:relative;overflow:hidden;color:#FFFFFF;text-align:center;padding:64px 26px 30px;
-  border-radius:50% 50% 34px 34px / 30% 30% 34px 34px;
-  background:radial-gradient(120% 90% at 50% 18%, #3C7A50 0%, #1B4A2F 48%, #0E2217 100%);
-  box-shadow:0 22px 40px -22px rgba(14,34,23,.6);animation:fadeUp .4s ease both;}
-.hero-harf{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:300px;line-height:1;color:var(--lime);opacity:0.09;pointer-events:none;}
-.hero > *:not(.hero-harf){position:relative;}
-.hero-ust{display:inline-block;font-family:'Figtree',system-ui,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--forest);background:var(--lime);border-radius:999px;padding:5px 11px;}
-.hero-ad{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1.08;letter-spacing:-0.015em;margin:16px 0 10px;}
-.hero-alt{font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.82);max-width:300px;margin:0 auto;}
-.hero-stat{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:20px 0 22px;font-family:'Figtree',system-ui,sans-serif;font-size:13.5px;font-weight:600;}
-.hero-stat span{display:inline-flex;align-items:center;gap:6px;}
-.hero-stat svg{opacity:.8;}
-.hero-btn{font-family:'Figtree',system-ui,sans-serif;font-weight:700;font-size:14.5px;color:#FFFFFF;cursor:pointer;padding:15px 34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s ease,transform .15s ease;}
-.hero-btn:hover{background:rgba(255,255,255,.22);}
-.hero-btn:active{transform:scale(0.97);}
-.hero-bos{padding:90px 26px;}
 .hero-plan{display:block;margin:14px auto 0;max-width:340px;text-align:center;background:var(--forest,#0E2217);color:var(--lime,#D5EC62);font-weight:700;padding:13px 18px;border-radius:999px;text-decoration:none}.plan-kart .hero-plan{margin:10px 0 0;max-width:none}
-.hero-bugun{display:block;margin:12px auto 0;font-weight:600}
-.hero-ipucu{text-align:center;font-size:12.5px;color:var(--ink-muted);margin:16px 0 0;}
 #seo{margin-top:40px;}
 
 /* bölüm içi alt seçim (Ne yesem / Protein · Bilgiler / Menüm / Favoriler) */
@@ -545,24 +527,15 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 @media (max-width:560px){
   body{padding:18px 16px calc(120px + env(safe-area-inset-bottom));}
   .selam-t{font-size:20px;}
-  .hero-ad{font-size:27px;}
   .nbtn{min-width:44px;padding:0 11px;}
   .nbtn.on .nlab{margin-left:7px;}
 }
 @media (max-width:370px){ .sayac-yazi{display:none;} }
-@media (prefers-reduced-motion: reduce){ .selam-t .el,.hero{animation:none;} .nlab,.nbtn{transition:none;} }
+@media (prefers-reduced-motion: reduce){ .selam-t .el{animation:none;} .nlab,.nbtn{transition:none;} }
 
 .arow{flex-wrap:wrap;}
 .arow .detay{flex-basis:100%;margin-top:2px;}
 .arow .detay .nut{max-width:none;}
-/* Tokluk adımları: her daire 1 saat, yarım saat çizgiyi yarıya kadar doldurur. Renk lig rengi (--tc). */
-.tsure .td{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--tc,var(--teal));background:var(--card);opacity:.45;position:relative;}
-.tsure .td.on{background:var(--tc,var(--teal));opacity:1;animation:tdPop .32s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--k)*80ms + var(--i,0)*35ms);}
-.tsure .td.on::after{content:'';position:absolute;left:4px;top:3.5px;width:5px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);}
-.tsure .tl{flex:1;height:3px;margin:0 2px;border-radius:2px;background:var(--line);position:relative;overflow:hidden;}
-.tsure .tl i{position:absolute;left:0;top:0;bottom:0;background:var(--tc,var(--teal));transform-origin:left;animation:tlDol .3s ease-out both;animation-delay:calc(var(--k)*80ms + var(--i,0)*35ms);}
-.tsure b{margin-left:9px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:13px;white-space:nowrap;}
-.tsure b small{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:10px;color:var(--ink-muted);}
 .roz{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:var(--teal-wash);color:var(--teal);font-size:11.5px;font-weight:600;white-space:nowrap;}
 .roz .ri{width:18px;height:18px;border-radius:50%;background:var(--card);display:grid;place-items:center;}
 .roz svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
@@ -573,17 +546,6 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .sivi.sicak{background:#FBE6E4;border-color:var(--kotu);}
 .sivi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;margin-bottom:2px;}
 .sivi u{text-decoration:none;font-weight:700;color:var(--iyi);}
-.hero-tok{margin:-4px auto 24px;max-width:300px;}
-.hero-tok .tsure{--tc:var(--lime);display:flex;align-items:center;}
-.hero-tok .td{width:24px;height:24px;border-width:2.5px;background:transparent;opacity:.5;}
-.hero-tok .td.on::after{left:6.5px;top:6px;width:7px;height:4px;border-color:var(--forest);border-width:0 0 2.5px 2.5px;}
-.hero-tok .tl{height:4px;background:rgba(255,255,255,.18);}
-.hero-tok b{font-size:22px;color:#fff;margin-left:12px;}
-.hero-tok b small{color:rgba(255,255,255,.7);font-size:12px;}
-.hero-karsi{font-size:13.5px;line-height:1.4;color:rgba(255,255,255,.88);margin-top:8px;}
-.hero-karsi b{font-size:inherit;margin:0;color:#fff;font-weight:800;}
-.hero-tok .hero-karsi b{font-size:inherit;margin-left:0;}
-.hero-tok .ht-alt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:8px;}
 .takas{background:var(--paper);border-radius:16px;padding:14px;margin:12px 0 4px;color:var(--ink);font-size:13px;line-height:1.4;cursor:default;}
 .tk-bas{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;line-height:1.15;margin-bottom:4px;}
 .tk-not{font-size:12px;color:var(--ink-muted);margin:0 0 10px;line-height:1.45;}
@@ -602,7 +564,6 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .takas > .tk-not:last-child{margin:10px 0 0;}
 @keyframes tdPop{from{transform:scale(.3);opacity:0;}}
 @keyframes tlDol{from{transform:scaleX(0);}}
-@media (prefers-reduced-motion: reduce){.tsure .td.on,.tsure .tl i{animation:none;}}
 .nl-k{display:none;}
 .altmenu{padding:7px;}
 .nbtn{min-width:46px;padding:0 12px;}
@@ -688,10 +649,6 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
   .tabwrap::after{display:none;}
   .turs{flex-wrap:wrap;overflow:visible;}
   .arow .detay .nut{max-width:520px;}
-  .hero{padding:80px 40px 40px;border-radius:50% 50% 40px 40px / 34% 34% 40px 40px;}
-  .hero-harf{font-size:380px;}
-  .hero-ad{font-size:40px;}
-  .hero-alt{max-width:420px;font-size:15px;}
   .seg{max-width:520px;}
   #seo{max-width:680px;}
 }
@@ -875,7 +832,6 @@ body.meclis #stickybar, body.meclis #turs{display:none;}
 body[data-surus="spor"]{--paper:#F7EDEC;--line:#EED7D4;--line-strong:#E3C3BF;--teal:#B3261E;--teal-dark:#7F1712;--teal-wash:#FBE4E1;--forest:#3A0B08;--lime:#FFFFFF;--hero-a:#D2453B;--hero-b:#8E1E17;}
 body[data-surus="konfor"]{--paper:#F6F1E4;--line:#EADFC4;--line-strong:#DCCCA6;--teal:#8A6410;--teal-dark:#64480A;--teal-wash:#F6EDD6;--forest:#2E2205;--lime:#FFFFFF;--hero-a:#C9A23A;--hero-b:#7A5A0E;}
 body[data-surus="eko"]{--paper:#E9F0F7;--line:#D4E1ED;--line-strong:#C0D1E3;--teal:#1D5FA8;--teal-dark:#144478;--teal-wash:#E1ECF8;--forest:#0A1D33;--lime:#FFFFFF;--hero-a:#3C7FC8;--hero-b:#123A66;}
-body[data-surus] .hero{background:radial-gradient(120% 90% at 50% 18%, var(--hero-a) 0%, var(--hero-b) 48%, var(--forest) 100%);}
 body{transition:background-color .35s ease;}
 .surus{display:flex;gap:4px;background:var(--forest);border-radius:16px;padding:4px;margin:6px 0 6px;transition:background-color .35s ease;}
 .surus .sm{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:rgba(255,255,255,.62);font:700 13px/1.2 'Figtree',system-ui,sans-serif;padding:9px 0 8px;border-radius:12px;cursor:pointer;transition:background-color .25s,color .25s;-webkit-tap-highlight-color:transparent;}
@@ -904,24 +860,11 @@ body.yeniev:not(.ev) .selam-t{font-size:18px;}
 body.yeniev .nbtn.nev{display:flex;}
 .ev-profil{display:none;width:44px;height:44px;border-radius:50%;border:0;background:#FFFFFF;color:var(--ink);align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:var(--shadow);}
 .ev-profil svg{width:22px;height:22px;}
-#evtus{display:none;}
-body.yeniev.ev #evtus{display:block;}
 body.yeniev.ev .baslik-satir, body.yeniev.ev .sayac-kutu, body.yeniev.ev .altmenu{display:none;}
 body.yeniev.ev .ev-profil{display:flex;}
 body.yeniev.ev .ust{margin-bottom:12px;}
 body.yeniev.ev{padding-top:10px;}
 body.yeniev.ev .selam-t{font-size:20px;}
-body.yeniev.ev .hero{padding:26px 20px 12px;border-radius:50% 50% 0 0 / 40% 40% 0 0;box-shadow:none;cursor:pointer;}
-body.yeniev.ev .hero-harf{font-size:190px;top:-22px;}
-body.yeniev.ev .hero-ad{font-size:23px;margin:10px 0 4px;}
-body.yeniev.ev .hero-alt, body.yeniev.ev .ht-alt, body.yeniev.ev .hero-btn{display:none;}
-body.yeniev.ev .hero-stat{margin:4px 0 8px;font-size:12.5px;gap:14px;}
-body.yeniev.ev .hero-tok{margin:-2px auto 4px;}
-body.yeniev.ev .hero-sen{margin:6px auto 0;font-size:12px;padding:5px 10px;max-width:none;display:inline-block;}
-body.yeniev.ev .hero-sen .uzun{display:none;}
-body.yeniev.ev .hero-sen .kisa{display:inline;}
-.hero-sen .kisa{display:none;}
-body.yeniev.ev .surus{border-radius:0 0 20px 20px;margin:0 0 8px;}
 body.yeniev .surus .sm{flex-direction:row;justify-content:center;gap:6px;padding:9px 0;}
 body.yeniev .surus .sm svg{width:18px;height:18px;}
 body.yeniev .surus-alt{padding:7px 12px;margin:0 0 10px;}
@@ -1009,14 +952,8 @@ body.yeniev.ev .surus-alt .sa-y small{font-size:12px;}
 .ks-hata{min-height:20px;font-size:13.5px;color:#B23A34;margin:10px 0 0;}
 .ks-basla{width:100%;border:0;border-radius:16px;background:var(--forest);color:#FFFFFF;font:800 18px/1 'Figtree',system-ui,sans-serif;padding:17px;margin-top:6px;cursor:pointer;}
 .ks-gec{width:100%;border:0;background:none;color:var(--ink-muted);font:600 14px/1 'Figtree',system-ui,sans-serif;padding:14px;cursor:pointer;}
-.hero-sen{margin:4px auto 18px;max-width:300px;font-size:14px;line-height:1.45;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 12px;}
-.hero-sen b{font-weight:800;}
 body.arama .surus, body.arama .surus-alt, body.profil .surus, body.profil .surus-alt, body.meclis .surus, body.meclis .surus-alt{display:none;}
 body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--forest));color:#FFFFFF;}
-.mod-mini{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:var(--forest);color:#FFFFFF;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
-.mod-mini svg{width:18px;height:18px;}
-#stickybar.yapisik .mod-mini{display:flex;}
-#stickybar.yapisik .tabwrap{padding-right:42px;}
 /* Kaydırırken mutfak farkındalığı (yeni düzen, telefon): çipler aynı yükseklikte tek satırlık başlığa döner.
    Katman çiplerin üstüne biner, yükseklik değişmez; böylece kaydırırken sayfa zıplamaz. */
 .mbas{display:none;}
@@ -1025,14 +962,12 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
   body.yeniev #stickybar.yapisik .mbas{display:flex;}
   body.yeniev #stickybar.yapisik .tabwrap{visibility:hidden;}
 }
-.mbas{position:absolute;inset:0;align-items:center;gap:10px;padding:0 54px 0 16px;border:0;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;font-family:'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;animation:fadeUp .2s ease both;}
+.mbas{position:absolute;inset:0;align-items:center;gap:10px;padding:0 16px;border:0;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;font-family:'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;animation:fadeUp .2s ease both;}
 .mbas .mb-ic{font-size:34px;line-height:1;flex:none;}
 .mbas .mb-y{flex:1;min-width:0;display:flex;flex-direction:column;}
 .mbas .mb-y b{font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mbas .mb-y small{font-size:12px;color:var(--ink-muted);margin-top:2px;}
 .mbas .mb-d{flex:none;font-size:12.5px;font-weight:700;background:var(--forest);color:#FFFFFF;border-radius:999px;padding:8px 12px;}
-.tsure b{font-size:17px;}
-.tsure b small{font-size:11.5px;}
 /* ---------- Lig blokları (01.01.2027) ----------
    Lig rengi bloğun tamamını kaplar, ortada beyaz kart durur; solda sıra, sağda puan. Fotoğrafın köşesinde ligin damgası. */
 .lb,.lb-tek{margin:0 -16px 8px;}
@@ -1091,46 +1026,86 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
   .lb-bas{grid-template-columns:84px minmax(0,1fr) auto;padding:4px 20px 18px 10px;} .lb-ad{font-size:30px;} .lb-harf{font-size:78px;}
   .lb-dh{width:calc(100% - 152px);margin-inline:64px 88px;}
 }
-/* Liste sayfasında renk lige aittir: zemin koyu ve nötr, mod yalnız kendi tuşunu boyar. */
-.mod-mini{--mr:#C9A23A;--my:#2E2205;}
-body[data-surus="spor"] .mod-mini{--mr:#C9352B;--my:#FFFFFF;} body[data-surus="eko"] .mod-mini{--mr:#2F78C9;--my:#FFFFFF;}
-body.ligsayfa{background:#14121C;}
-body.ligsayfa .wrap{--paper:#14121C;--card:#2A2638;--ink:#F6F4FB;--ink-muted:#B9B5C9;--line:#343046;--line-strong:#4A4560;--teal:#CFC6FF;--teal-dark:#CFC6FF;--teal-wash:#2A2638;--forest:#FFFFFF;--amber:#F0C864;color:var(--ink);}
-body.ligsayfa .surus,body.ligsayfa .surus-alt{display:none;}
-body.ligsayfa .ev-geri{color:#14121C;}
-body.ligsayfa .tab.active,body.ligsayfa .mbas .mb-d{color:#14121C;}
-body.ligsayfa .tab.hm.active{color:#14121C;}
-body.ligsayfa .turb.sec{background:#FFFFFF;border-color:#FFFFFF;color:#14121C;}
-body.ligsayfa .ara-hap.acik{color:#14121C;}
-body.ligsayfa .note{font-style:normal;font-size:13px;color:var(--ink-muted);}
-body.ligsayfa .mod-mini{display:flex;right:14px;width:40px;height:40px;background:var(--mr);color:var(--my);}
-body.ligsayfa .mod-mini svg{width:21px;height:21px;}
-body.ligsayfa #stickybar .tabwrap{padding-right:50px;}
-body.ligsayfa .tabwrap::after{right:50px;}
-body.ligsayfa #stickybar.yapisik{border-bottom:1px solid var(--line);}
-body.ligsayfa .mbas{padding-right:64px;}
-body.ligsayfa .altmenu{background:#2A2638;box-shadow:0 16px 34px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);}
-body.ligsayfa .nbtn{color:#B9B5C9;} body.ligsayfa .nbtn.on{background:#FFFFFF;color:#14121C;}
-body.ligsayfa .avatar{background:#C95000;}
-body.ligsayfa #toast{background:#FFFFFF;color:#14121C;} body.ligsayfa #bg-toast{--forest:#2A2638;}
+/* Ana sayfada ve listede renk lige aittir: zemin koyu ve nötr, mod yalnız seçili tuşunu boyar.
+   Tuşun altındaki yazı sıralamanın neye göre olduğunu söyler; sağdaki sayı da ona döner. */
+.surus .sm .sm-l{display:none;}
+body.koyu .surus{--mr:#C9A23A;--my:#1F1703;background:#2A2638;margin:0 0 12px;}
+body.koyu[data-surus="spor"] .surus{--mr:#C9352B;--my:#FFFFFF;} body.koyu[data-surus="eko"] .surus{--mr:#2A6DB8;--my:#FFFFFF;}
+body.koyu .surus .sm{color:#D9D5E6;} body.koyu .surus .sm.on{background:var(--mr);color:var(--my);}
+body.koyu .surus .sm small{display:none;} body.koyu .surus .sm .sm-l{display:block;font-size:12px;font-weight:400;opacity:1;margin-top:2px;}
+body.koyu{background:#14121C;}
+body.koyu .wrap{--paper:#14121C;--card:#2A2638;--ink:#F6F4FB;--ink-muted:#B9B5C9;--line:#343046;--line-strong:#4A4560;--teal:#CFC6FF;--teal-dark:#CFC6FF;--teal-wash:#2A2638;--forest:#FFFFFF;--amber:#F0C864;color:var(--ink);}
+body.koyu .surus-alt{display:none;}
+body.koyu .ev-geri{color:#14121C;}
+body.koyu .tab.active,body.koyu .mbas .mb-d{color:#14121C;}
+body.koyu .tab.hm.active{color:#14121C;}
+body.koyu .turb.sec{background:#FFFFFF;border-color:#FFFFFF;color:#14121C;}
+body.koyu .ara-hap.acik{color:#14121C;}
+body.koyu .note{font-style:normal;font-size:13px;color:var(--ink-muted);}
+body.koyu #stickybar.yapisik{border-bottom:1px solid var(--line);}
+body.koyu .altmenu{background:#2A2638;box-shadow:0 16px 34px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);}
+body.koyu .nbtn{color:#B9B5C9;} body.koyu .nbtn.on{background:#FFFFFF;color:#14121C;}
+body.koyu .avatar{background:#C95000;}
+body.koyu #toast{background:#FFFFFF;color:#14121C;} body.koyu #bg-toast{--forest:#2A2638;}
 #toast{width:max-content;max-width:calc(100vw - 32px);text-align:center;}
 /* ana sayfa: niyet kartları tuşların üstünde, açıklama kutusu yok (şerit kendini anlatıyor) */
-body.yeniev.ev .surus-alt{display:none;}
-#evtus > .evplan{margin:0 0 14px;}
-#evtus > .tk-serit{margin:0 0 12px;}
-#evtus > .tk-serit .tk-cips button{border-style:solid;background:var(--card);}
 .oner .os{flex:none;width:6px;height:22px;border-radius:3px;font-size:0;background:currentColor;}
 .m-sn .lg small{font-size:11px;font-weight:600;}
 body.yeniev .surus .sm{flex-direction:column;gap:1px;padding:8px 2px;}
 body.yeniev .surus .sm svg{display:none;}
 .surus .sm small{font:600 10.5px/1.2 'Figtree',system-ui,sans-serif;opacity:.72;}
+.arow[data-exp]{scroll-margin-top:88px;}
+/* ---------- Ana sayfa (01.01.2027): tuşa basmadan, aşağı kaydırarak anlaşılır ----------
+   Günün yemeği → her ligden bir yemek → mod → Ramazan/plan → düello → takıldığın yer → kısayollar */
+.hv{margin:0 -16px 24px;padding:14px 16px 16px;color:#FFFFFF;background:radial-gradient(150px 150px at 0 0,var(--tl),var(--tc)) var(--tc);cursor:pointer;animation:fadeUp .35s ease both;}
+.hv-f{position:relative;height:170px;margin-bottom:20px;}
+.hv-f img{display:block;width:100%;height:100%;object-fit:cover;border-radius:18px;background:var(--tk);}
+.hv .dam,.dv .dam{right:10px;bottom:-20px;width:72px;height:72px;font-size:41px;border-width:5px;} .hv .dam::after{inset:3px;border-width:2px;}
+.hv-u{font-size:14px;font-weight:600;margin:0;}
+.hv h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:31px;line-height:1.06;letter-spacing:-.01em;margin:2px 0 3px;max-width:calc(100% - 78px);text-wrap:balance;}
+.hv-b{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;font-weight:600;line-height:1.45;} .hv-b span{display:inline-flex;align-items:center;gap:5px;} .hv-b > span + span::before{content:'·';margin-right:3px;} .hv-b svg{display:none;}
+.hv-k{margin-top:12px;display:grid;gap:6px;} .hv-k p{margin:0 0 1px;font-size:14px;font-weight:600;}
+.hv-s{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:6px 13px;border-radius:11px;overflow:hidden;background:rgba(0,0,0,.24);font-weight:600;font-size:15px;line-height:1.2;}
+.hv-s::before{content:'';position:absolute;inset:0;width:var(--w);background:var(--tc);border-radius:11px;} .hv-s.ben::before{background:var(--tk);}
+.hv-s > *{position:relative;} .hv-s b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;white-space:nowrap;} .hv-s b small{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:12.5px;}
+.hero-sen{margin-top:10px;font-size:14px;font-weight:600;}
+.hv-bos{--tc:#2A2638;--tl:#3A3550;--tk:#1E1B29;min-height:440px;display:grid;place-items:center;font-weight:600;cursor:default;}
+.hv-ac{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;padding:0;}
+.ev-b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:21px;line-height:1.12;margin:26px 0 10px;color:var(--ink);}
+.ev-a{font-size:14px;line-height:1.4;color:var(--ink-muted);margin:-6px 0 12px;}
+#evust,#evtus{display:none;} body.yeniev.ev #evust,body.yeniev.ev #evtus{display:block;}
+.vt{margin:0 -16px;} .vt .lb-sat{width:100%;border:0;background:var(--tc);margin:0 0 4px;padding:5px 0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;align-items:center;}
+.vt .lb-sat:active{filter:brightness(1.1);} .vt .lb-no{font-size:29px;}
+.vt .arow{animation:none;cursor:inherit;padding-right:10px;} .vt .fo{margin-right:12px;}
+.vt .name{font-weight:600;} .vt .arow:hover .name{color:inherit;}
+.vt-ac{display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;background:#FFFFFF;color:#14121C;font:600 15px/1.2 'Figtree',system-ui,sans-serif;padding:16px;cursor:pointer;}
+.dv{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.dv button{border:0;border-radius:18px;background:#FFFFFF;color:#17151F;padding:8px 8px 14px;text-align:center;font:600 16px/1.2 'Figtree',system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;transition:transform .12s ease;}
+.dv button:active{transform:scale(.97);}
+.dv .dv-f{position:relative;height:104px;margin-bottom:24px;} .dv img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;background:#E9E6F0;}
+.dv .dam{--tc:#14121C;right:calc(50% - 20px);bottom:-18px;width:40px;height:40px;font-size:22px;border-width:3px;}
+.dv small{display:block;font-weight:400;font-size:13.5px;color:#605C6E;margin-top:4px;} .dv .kaz{box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px var(--tc);}
+.dv .S .dam{--tc:var(--s);} .dv .A .dam{--tc:var(--a);} .dv .B .dam{--tc:var(--b);} .dv .C .dam{--tc:var(--c);} .dv .D .dam{--tc:var(--d);}
+body.koyu.ev .surus{margin:0 0 16px;}
+body.koyu.ev .ev-profil{background:#C95000;color:#FFFFFF;box-shadow:none;}
+body.koyu .etus{background:var(--card);border:0;padding:14px 13px;} body.koyu .etus svg{color:#CFC6FF;} body.koyu .etus b{font-weight:600;} body.koyu .etus span{font-size:13px;}
+body.koyu .etus.canli.tok span{color:#7FD6A4;} body.koyu .etus.canli.ac span{color:#FF9C95;} body.koyu .etus.canli::before{background:#4CC486;} body.koyu .etus.canli.ac::before{background:#FF7A70;}
+body.koyu .evplan,body.koyu .rk{background:#FFFFFF;color:#17151F;margin:0;} body.koyu .evplan span,body.koyu .rk span{color:#605C6E;} body.koyu .rk small{color:#8A5200;} body.koyu .rk-yay path:first-child{stroke:#E5E2EC;} body.koyu .rk-yay circle{fill:#C97A14;}
+body.koyu.ev .tk-serit{margin:0;} body.koyu.ev .tk-serit-b{font:800 21px/1.12 'Bricolage Grotesque',sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);margin:26px 0 10px;}
+body.koyu.ev .tk-cips button{border:0;background:var(--card);padding:13px;} body.koyu.ev .tk-cips b{font-weight:600;font-size:15px;} body.koyu.ev .tk-cips small{font-size:13px;margin-top:3px;}
+body.koyu.ev #seo{margin-top:30px;}
+@media (min-width:600px){ .hv,.vt{margin-inline:0;} .hv{border-radius:24px;} .hv-f{height:260px;} .vt .lb-sat{border-radius:16px;} .dv .dv-f{height:190px;} }
+@media (min-width:900px){
+  .hv{display:grid;grid-template-columns:1.1fr 1fr;gap:0 26px;padding:20px;align-items:center;} .hv-f{height:320px;margin:0;} .hv .dam{bottom:-10px;right:-14px;} .hv h2{max-width:none;font-size:40px;} .hv-bos{grid-template-columns:1fr;}
+  .evtus,body.koyu.ev .tk-cips{grid-template-columns:repeat(4,1fr);}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"PlateRank","url":"https://platerank.dev/","description":"Yemekleri kalori başına doyuruculuğa göre sıralayan topluluk destekli tier listesi.","inLanguage":"tr-TR"},{"@type":"ItemList","name":"En doyurucu yiyecekler","description":"Kalori başına doyuruculuk skoru en yüksek yemekler.","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"name":"Ayran"},{"@type":"ListItem","position":2,"name":"Lupin tabule salatası"},{"@type":"ListItem","position":3,"name":"Tempeh sote"},{"@type":"ListItem","position":4,"name":"Haşlanmış patates"},{"@type":"ListItem","position":5,"name":"Miso çorbası"},{"@type":"ListItem","position":6,"name":"Seitan sote"},{"@type":"ListItem","position":7,"name":"Tempeh şiş (sebzeli)"},{"@type":"ListItem","position":8,"name":"Quorn taco kasesi"},{"@type":"ListItem","position":9,"name":"Kenevirli Quorn sezar salata"},{"@type":"ListItem","position":10,"name":"Wonton çorbası"},{"@type":"ListItem","position":11,"name":"Minestrone çorbası"},{"@type":"ListItem","position":12,"name":"Mercimek çorbası"},{"@type":"ListItem","position":13,"name":"Yayla çorbası"},{"@type":"ListItem","position":14,"name":"Ezogelin çorbası"},{"@type":"ListItem","position":15,"name":"Ceviche"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"En doyurucu yiyecekler hangileri?","acceptedAnswer":{"@type":"Answer","text":"Kalori başına en çok tokluk veren yiyecekler yüksek su hacmi, protein ve lif içerenlerdir: ayran, haşlanmış patates, mercimek ve miso gibi çorbalar, tempeh ve seitan gibi yoğun bitkisel proteinler, ızgara tavuk göğsü ve yağsız balık. PlateRank bu yemekleri S ligine yerleştirir."}},{"@type":"Question","name":"Doyuruculuk skoru nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Puan ölçülmüş bir değer değil, yemekleri birbirine göre sıralayan bir hesaptır. Porsiyon başına protein ve lif puanı yükseltir, kalori yoğunluğu ve şeker düşürür; makro tablosunda görünmeyen su hacmi yüzünden çorba ve sulu yemekler ayrıca elle yukarı alınır ve her yemek kendi türündeki komşularına göre yerleştirilir. 200 üzeri S ligi, 70 altı D ligidir."}},{"@type":"Question","name":"Az kalorili ama doyurucu ne yenir?","acceptedAnswer":{"@type":"Answer","text":"100 kalorinin altında en yüksek tokluk veren seçenekler ayran (65 kcal), miso çorbası (80 kcal), karpuz (85 kcal), tavuk suyu çorbası (90 kcal) ve cacıktır (90 kcal). Hepsi PlateRank'te S ligindedir."}},{"@type":"Question","name":"Bu verinin API'si var mı?","acceptedAnswer":{"@type":"Answer","text":"Evet, tüm yemek veri seti salt-okunur bir REST API üzerinden herkese açık. https://hpxnektzsrdhqzwwkfau.supabase.co/rest/v1/yemekler adresine apikey başlığıyla istek atman yeterli, kayıt veya izin gerekmez."}}]}]}
 </script>
 </head>
 <body>
-<script>try{var _s=localStorage.getItem('pr_surus');document.body.dataset.surus=(_s==='spor'||_s==='eko')?_s:'konfor';}catch(e){document.body.dataset.surus='konfor';}</script>
+<script>document.body.classList.add('koyu');try{var _s=localStorage.getItem('pr_surus');document.body.dataset.surus=(_s==='spor'||_s==='eko')?_s:'konfor';}catch(e){document.body.dataset.surus='konfor';}</script>
 <div class="wrap">
   <header class="ust">
     <div class="selam">
@@ -1152,9 +1127,9 @@ body.yeniev .surus .sm svg{display:none;}
     <button class="ara-hap" id="ara-hap" aria-label="Yemek ara"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   </div>
   <div class="surus" id="surus" role="radiogroup" aria-label="Beslenme modu">
-    <button class="sm" data-surus="spor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg><span>Kas yapıyorum</span><small>Spor+</small></button>
-    <button class="sm" data-surus="konfor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg><span>Normal bir gün</span><small>Konfor</small></button>
-    <button class="sm" data-surus="eko" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg><span>Uzun tok kalayım</span><small>Eko</small></button>
+    <button class="sm" data-surus="spor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1zM18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/></svg><span>Kas yapıyorum</span><small>Spor+</small><small class="sm-l">proteine göre</small></button>
+    <button class="sm" data-surus="konfor" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M6 19v2M18 19v2"/></svg><span>Normal bir gün</span><small>Konfor</small><small class="sm-l">puana göre</small></button>
+    <button class="sm" data-surus="eko" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c.5-4.5 2.5-8 7-10"/><path d="M9 18c6.218 0 10.5-3.288 11-12V4h-4.014C7 4 4 8 4 13c0 1 0 3 2 5h3z"/></svg><span>Uzun tok kalayım</span><small>Eko</small><small class="sm-l">saate göre</small></button>
   </div>
   <p class="surus-alt" id="surus-alt"></p>
   <div class="searchwrap" id="searchwrap">
@@ -1183,7 +1158,7 @@ body.yeniev .surus .sm svg{display:none;}
   </div>
 
   <div id="banner"></div>
-  <div id="stickybar"><div class="tabwrap" id="tabwrap"><div class="tabs" id="tabs"></div></div><button type="button" class="mbas" id="mbas" hidden></button><button class="mod-mini" id="mod-mini" aria-label="Modu değiştir"></button></div>
+  <div id="stickybar"><div class="tabwrap" id="tabwrap"><div class="tabs" id="tabs"></div></div><button type="button" class="mbas" id="mbas" hidden></button></div>
   <div class="turs" id="turs"></div>
   <div id="hero"></div>
   <div id="content"></div>
@@ -1574,18 +1549,6 @@ function takasHtml(f, baslik, etiket){
   if(yan) h += '<p class="tk-not">Kendi mutfağından: '+mt(yan.g.mutfak).ic+' '+esc(yan.g.ad)+' · '+yan.g.protein+' g · '+yan.g.kcal+' kcal · '+saatStr(yan.t)+' sa</p>';
   return h + '</div>';
 }
-// Liste satırının altındaki tokluk adımları (5 daire = 5 saat)
-// etiket: daireler aynı 300 kalori içinse '300 kcal' (yemek kartı), porsiyon içinse 'porsiyon' (liste; ekranda sadece "sa" yazar)
-function tsureHtml(t, etiket){
-  if(t==null) return '';
-  etiket = etiket || '300 kcal';
-  let h = '<div class="tsure" aria-label="Tahmini '+saatStr(t)+' saat tok tutar ('+etiket+')">';
-  for(let k=1;k<=5;k++){
-    if(k>1){ const v = t>=k ? 100 : (t>=k-0.5 ? 50 : 0); h += '<span class="tl">'+(v?'<i style="width:'+v+'%;--k:'+(k-1)+'"></i>':'')+'</span>'; }
-    h += '<span class="td'+(t>=k?' on':'')+'" style="--k:'+k+'"></span>';
-  }
-  return h + '<b>'+saatStr(t)+'<small> saat'+(etiket==='porsiyon' ? '' : ' · '+etiket)+'</small></b></div>';
-}
 // ---------- Saatsiz satırlar (içecek, malzeme): boşluk hata gibi görünmesin diye rozet + açıklama ----------
 const SICAK_KCAL = 100;   // bu kalorinin üstündeki içecek "tok tutmadan giden kalori" olarak vurgulanır
 const IK_DAMLA = '<svg viewBox="0 0 24 24"><path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z"/></svg>';
@@ -1805,7 +1768,7 @@ function gorselListeAl(deneme){
     const onceki = GORSEL.size;
     GORSEL = new Set(a);
     try{ localStorage.setItem('pr_gorsel', JSON.stringify(a)); }catch(e){}
-    if(GORSEL.size !== onceki && document.querySelector('.arow')) render();
+    if(GORSEL.size !== onceki && (!currentMode || document.querySelector('.arow'))) render();
   }).catch(()=>{ if(deneme < 2) setTimeout(()=>gorselListeAl(deneme+1), 2500*(deneme+1)); });
 }
 gorselListeAl(0);
@@ -1926,7 +1889,7 @@ function render(){
   document.body.classList.toggle('arama', aramaAktif && !ev);
   document.body.classList.toggle('profil', ['bilgi','fav','menu'].indexOf(currentMode)>=0);
   document.body.classList.toggle('meclis', currentMode==='comm');
-  document.body.classList.toggle('ligsayfa', currentMode==='auto');   // liste: renk lige ait, mod sayfayı boyamaz
+  document.body.classList.toggle('koyu', ev || currentMode==='auto');   // ana sayfa ve liste: renk lige ait, mod sayfayı boyamaz
   temaRengi();
   renderNav();
   renderSelam();
@@ -2018,11 +1981,6 @@ function heroRakip(f){
   const gun = Math.floor((Date.now() + 3*3600e3) / 864e5);
   return src[gun % src.length];
 }
-function heroKarsi(f){
-  const r = heroRakip(f); if(!r) return '';
-  const ad = esc(String(r.ad).split(' (')[0]);
-  return '<div class="hero-karsi">Aynı 300 kaloride <b>'+ad+'</b> sadece <b>'+saatStr(ayniKaloriSuresi(r))+' saat</b> tutar</div>';
-}
 // Karşılama kartında boy/kilo/hedef girildiyse ana kart kişiye göre konuşur: günlük protein hedefi ve bu tabağın payı
 function kisiselProteinHedefi(){
   const kilo = parseFloat(pg("kilo",""));
@@ -2034,32 +1992,20 @@ function kisiselHeroSatir(f){
   const h = kisiselProteinHedefi();
   if(!h || f.protein==null) return '';
   const pay = Math.max(1, Math.round(f.protein/h*100));
-  return '<div class="hero-sen"><span class="uzun">Günlük protein hedefin <b>'+h+' g</b>. Bu tabak hedefinin <b>%'+pay+'</b> kadarını karşılar.</span><span class="kisa">Bu tabak protein hedefinin <b>%'+pay+'</b> kadarı</span></div>';
+  return '<div class="hero-sen">Bu tabak protein hedefinin %'+pay+' kadarı</div>';
 }
 function heroHtml(){
   const f = heroSecim();
-  if(!f) return '<div class="hero hero-bos"><div class="hero-harf"></div><div class="hero-alt">'+(Object.keys(foodCache).length ? 'Alttaki menüden bir bölüm seç.' : 'Mutfak ısınıyor…')+'</div></div>';
-  const t = acikmaSuresi(f), ta = ayniKaloriSuresi(f);   // vitrinde büyük sayı aynı 300 kalorideki süre; porsiyon süresi listede
-  const bgKart = typeof bgAnaKartHtml==='function' ? bgAnaKartHtml() : '';
-  const ic = p=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
-  return `<div class="hero">
-    <div class="hero-harf">${ta!=null?saatStr(ta):''}</div>
-    <div class="hero-ust">Günün tok tutanı</div>
-    <div class="hero-ad">${esc(f.ad)}</div>
-    <div class="hero-alt">${t!=null?'Az kaloriyle uzun tokluk: 1 porsiyonu seni ~'+saatStr(t)+' saat tutar.':'Az kaloriyle uzun tokluk.'}</div>
-    <div class="hero-stat">
-      <span>${ic('<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .5 2 1.5 3 2.5 3 0-3-1-5 0-8z"/>')}${f.kcal} kcal</span>
-      ${f.protein!=null?`<span>${ic('<path d="M6.5 6.5 17.5 17.5"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>')}${f.protein} g protein</span>`:''}
-      ${typeof elCip==='function'?elCip(f):''}
-    </div>
-    ${t!=null?`<div class="hero-tok">${tsureHtml(ta)}${heroKarsi(f)}<div class="ht-alt">1 porsiyon (${f.kcal} kcal) · aynı 300 kaloride ~${saatStr(ayniKaloriSuresi(f))} sa</div></div>`:''}
-    ${kisiselHeroSatir(f)}
-    <button class="hero-btn" id="hero-btn" data-id="${f.id}" data-m="${f.mutfak}">Listede gör</button>
-  </div>
-  ${YENI_EV ? '' : `${bgKart}
-  <a class="hero-plan" href="/tok-plan">Seni tok tutan yemek planını al →</a>
-  ${bgKart ? '' : '<button class="link-btn hero-bugun" data-seg="menu">Ne yedin? Bugün’e ekle →</button>'}
-  <p class="hero-ipucu">Alttaki menüden bir bölüm seç ↓</p>`}`;
+  if(!f) return '<div class="hv hv-bos">Mutfak ısınıyor…</div>';
+  const ta = ayniKaloriSuresi(f), r = heroRakip(f), lig = satietyToTier(f.doyuruculuk), slug = slugla(f.ad);
+  const satir = (g, ben)=>{ const t = ayniKaloriSuresi(g); return '<div class="hv-s'+(ben?' ben':'')+' tier-'+satietyToTier(g.doyuruculuk)+'" style="--w:'+Math.round(t/ta*100)+'%"><span>'+esc(String(g.ad).split(' (')[0])+'</span><b>'+saatStr(t)+' <small>'+LBM.saat+'</small></b></div>'; };
+  return `<div class="hv tier-${lig}">
+    <div class="hv-f"><img src="/img/yemek/o/${slug}.webp" srcset="/img/yemek/o/${slug}.webp 600w, /img/yemek/${slug}.webp 1200w" sizes="(min-width:600px) 528px, 92vw" alt="" decoding="async" fetchpriority="high" onerror="this.style.visibility='hidden'"><span class="dam" aria-hidden="true">${lig}</span></div>
+    <div><p class="hv-u">${EVM.gunun}</p><h2>${esc(String(f.ad).replace(/ \((?:1|yarım) porsiyon\)$/,''))}</h2>
+    <div class="hv-b"><span>${f.kcal} kcal</span>${f.protein!=null?`<span>${LBM.prot(f.protein)}</span>`:''}${typeof elCip==='function'?elCip(f):''}</div>
+    ${ta!=null?`<div class="hv-k"><p>${EVM.ayni}</p>${satir(f, true)}${r?satir(r):''}</div>`:''}
+    ${kisiselHeroSatir(f)}<button class="hv-ac" id="hero-btn" data-id="${f.id}" data-m="${f.mutfak}">Listede gör</button></div>
+  </div>`;
 }
 function renderBilgi(){
   const gk = gunlukKalori();
@@ -2124,7 +2070,7 @@ function renderAuto(){
   if(aramaAktif) html += '<div class="sonucbilgi">"'+esc(arama)+'" için '+foods.length+' sonuç · tüm mutfaklarda arandı</div>';
   else if(currentCuisine==='hm') html += hmBanner();
   html += foods.some(f=>ayniKaloriSuresi(f)!=null)
-    ? '<p class="note">'+(surus==='konfor' ? LBM.not : '<b>'+SURUS[surus].niyet+':</b> '+SURUS[surus].alt+'.'+LBM.renk)+'</p>'
+    ? '<p class="note">'+(surus==='konfor' ? LBM.not : SURUS[surus].alt.replace(/^./, c=>c.toUpperCase())+'.'+LBM.renk)+'</p>'
     : `<p class="note">Bu bölümde tok tutma süresi yok: ${foods.every(f=>f.tur==='icecek') ? 'içecekler mideden hızlı geçer, içilen kalori tok tutmaz' : (foods.every(f=>f.sadece_malzeme) ? 'malzeme tek başına öğün değil, süre içinde olduğu yemekte hesaplanır' : 'içecekler mideden hızlı geçer, malzemeler tek başına öğün değil')}. Kaloriler 1 porsiyon içindir. Satıra dokununca nedenini görürsün.</p>`;
   if(currentCuisine==='market' && !aramaAktif) html += `<p class="note">Bu sekmedeki ürünlerin besin değerleri <a href="https://tr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> veri tabanından alınmıştır, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> lisansıyla.</p>`;
   const _ms = new Set(typeof bgBugunIdleri==='function' ? bgBugunIdleri() : myMenu());
@@ -3458,20 +3404,21 @@ function detayiGoster(r){
     if(kaydir > 0) window.scrollBy({top:kaydir, behavior:'smooth'});
   });
 }
+// Ana sayfadaki bir yemeği listede, kartı açık gösterir
+async function listedeAc(id, mutfak){
+  acikSatirlar.add(id);
+  // yemek başka mutfaktan gelmiş olabilir: onun mutfağına geç
+  if(mutfak && CUISINES.some(c=>c.id===mutfak)) currentCuisine = mutfak;
+  turSec = 'hepsi';
+  await modAc('auto');
+  setTimeout(()=>{ const r = document.querySelector('[data-exp="'+id+'"]'); if(r) r.scrollIntoView({behavior: azHareket() ? 'auto' : 'smooth', block:'start'}); }, 80);
+}
 function wireUp(){
   const cid = currentCuisine;
   if(typeof bgBagla==='function') bgBagla();
   document.querySelectorAll('[data-seg]').forEach(b=>{ b.onclick = ()=>{ buzz(8); modAc(b.dataset.seg); }; });
   const hb = document.getElementById('hero-btn');
-  if(hb) hb.onclick = async ()=>{
-    const id = hb.dataset.id;
-    acikSatirlar.add(id);
-    // vitrin yemeği başka mutfaktan gelmiş olabilir: onun mutfağına geç
-    if(hb.dataset.m && CUISINES.some(c=>c.id===hb.dataset.m)) currentCuisine = hb.dataset.m;
-    turSec = 'hepsi';
-    await modAc('auto');
-    setTimeout(()=>{ const r = document.querySelector('[data-exp="'+id+'"]'); if(r) r.scrollIntoView({behavior:'smooth', block:'center'}); }, 80);
-  };
+  if(hb) hb.onclick = ()=> listedeAc(hb.dataset.id, hb.dataset.m);
   const btn = document.getElementById('btn-tn');
   if(btn) btn.onclick = ()=>{ evDon(); setTimeout(()=>tnBaslat(TANITIM, 'pr_tanitim_v2'), 350); };
   const br = document.getElementById('btn-reset');
@@ -3725,14 +3672,13 @@ function surusUygula(){
   document.body.dataset.surus = surus;
   document.querySelectorAll('#surus .sm').forEach(b=>{ const on = b.dataset.surus===surus; b.classList.toggle('on', on); b.setAttribute('aria-checked', on?'true':'false'); });
   const alt = document.getElementById('surus-alt'); if(alt) alt.innerHTML = SURUS[surus].ik + '<span class="sa-y">' + SURUS[surus].niyet + ': ' + SURUS[surus].alt + '<small>' + SURUS[surus].nasil + '</small></span>';
-  const mm = document.getElementById('mod-mini'); if(mm){ mm.innerHTML = SURUS[surus].ik; mm.title = SURUS[surus].ad + ' modu: değiştirmek için dokun'; }
   temaRengi();
   if(typeof mutfakBaslikCiz==='function' && typeof CUISINES!=='undefined') mutfakBaslikCiz();
 }
 // tarayıcı çubuğunun rengi sayfanın zeminiyle aynı olsun
 function temaRengi(){
   const tc = document.querySelector('meta[name="theme-color"]');
-  if(tc) tc.setAttribute('content', document.body.classList.contains('ligsayfa') ? '#14121C' : SURUS[surus].renk);
+  if(tc) tc.setAttribute('content', document.body.classList.contains('koyu') ? '#14121C' : SURUS[surus].renk);
 }
 function surusSec(m){
   if(!SURUS[m] || m===surus) return;
@@ -3760,7 +3706,6 @@ document.querySelectorAll('#surus .sm').forEach(b=> b.onclick = ()=>{
     modAc('auto');
   }
 });
-(function(){ const mm = document.getElementById('mod-mini'); if(mm) mm.onclick = ()=>{ surusSec(SURUS_SIRA[(SURUS_SIRA.indexOf(surus)+1)%3]); toast(SURUS[surus].niyet+': '+SURUS[surus].alt); }; })();
 surusUygula();
 
 // yapisik seride kaydirinca golge
@@ -3784,7 +3729,7 @@ surusUygula();
 // Açılış turu kısa (4 adım); bölümlerin ayrıntısı o bölüme ilk girişte kendi kabarcığıyla gelir.
 const TANITIM = [
   {sec:'#ara-hap', lab:'Ara', b:'Aradığın yemeği bul', m:'Simit, mercimek, cips… Yaz, kalorisini ve kaç saat tok tuttuğunu gör.'},
-  {sec:'#surus', lab:'Mod', b:'Bugün nasılsın?', m:'Kas yapıyorum, normal bir gün ya da uzun tok kalayım: birine dokun, liste ona göre sıralansın. Sitenin rengi de değişir.'},
+  {sec:'#surus', lab:'Mod', b:'Bugün nasılsın?', m:'Kas yapıyorum, normal bir gün ya da uzun tok kalayım: birine dokun, liste ona göre sıralansın.'},
   {sec:'.nbtn[data-nav="auto"]', lab:'Besin değerleri', b:'Besin değerleri', m:'Her yemeğin yanında 1 porsiyonun seni kaç saat tok tuttuğu yazar. Satıra dokun, protein, lif ve şekeri gör.'},
   {sec:'.nbtn[data-nav="yesem"]', lab:'Ne yesem?', b:'Ne yesem? · Protein', m:'Ne kadar aç olduğunu söyle, sana en uzun tok tutacak seçenekleri sıralayalım; günlük protein ihtiyacını da burada hesapla.'},
   {sec:'.nbtn[data-nav="comm"]', lab:'Meclis-i Mide', b:'Meclis-i Mide', m:'Yediğin yemek seni kaç saat tuttu? Burada bildirirsin; herkesin bildirdiği saatler ve rozetler de burada.'},
@@ -3944,7 +3889,7 @@ document.addEventListener('keydown', e=>{
 window.addEventListener('resize', ()=>requestAnimationFrame(tnYerlestir));
 // ---- Ana sayfa tuşları ve düello metinleri: İngilizce karşılığı api/_ceviri_en.js'te bu blok tek parça ----
 const EVM = {
-  araB:'Hangi yemek kaç saat tutar?', araA:n=>n+' yemeğin listesi, ara ya da gez',
+  araB:'Hangi yemek kaç saat tutar?', araA:n=>n+' yemeğin tamamını gör',
   yesemB:'Şimdi ne yesem?', yesemA:'Öneri, plan, hazır listeler',
   protB:'Ne kadar protein lazım?', protA:g=>'Senin için '+g+' g', protYok:'Kilona göre hesapla',
   bugunB:'Bugün ne yedim?', bugunKcal:k=>'Bugün '+k+' kcal', bugunYok:'Yediğini ekle, ne kadar tok kalacağını gör',
@@ -3966,6 +3911,9 @@ const EVM = {
   puan:(a,b)=>'Kalori başına tokluk puanı '+a+', rakibininki '+b+'.',
   paylasMetin:(no,a,b,dogru,seri)=>'PlateRank Düello #'+no+': '+a+' '+soruEki(a)+', '+b+' '+soruEki(b)+'? Hangisi daha uzun tok tutar?\n'+(dogru?'Ben bildim':'Ben bilemedim')+(seri>1?', '+seri+' gündür oynuyorum':'')+'. Sen de dene:',
   paylasUrl:'https://platerank.dev/?duello=1', kopya:'Kopyalandı, istediğin yere yapıştır',
+  gunun:'Günün tok tutanı', ayni:'Aynı 300 kalori seni kaç saat tutar?', ligB:'Her ligden bir yemek', ligA:'Hepsi 300 kalori. Sağdaki sayı, seni kaç saat tok tuttuğu.',
+  modB:'Bugün nasılsın?', duB:'Hangisi daha tok tutar?', neB:'Ne lazım?',
+  vitrin:{S:['Kuru fasulye','Izgara tavuk göğsü','Ezogelin çorbası','Mercimek çorbası'], A:['Menemen','Şiş kebap','Nohut yemeği','Etli güveç'], B:['Lahmacun','Adana kebap','Mantı (yoğurtlu)','Karnıyarık'], C:['İskender','Simit','Ayvalık tostu','Tavuk döner dürüm'], D:['Kumpir (orta boy, karışık)','Kıymalı pide','Karışık pide']},
   mutfak:'tr'
 };
 // ---- /metinler ----
@@ -3987,27 +3935,57 @@ function soruEki(w){
   const u = m ? m[0] : 'e';
   return 'aı'.includes(u) ? 'mı' : 'ei'.includes(u) ? 'mi' : 'ou'.includes(u) ? 'mu' : 'mü';
 }
+// Her ligden bir yemek: aynı 300 kaloride 3,5 / 3 / 2,5 / 2 / 1,5 saat. Liste açılmadan sistemin tamamı görünür.
+// Önce herkesin bildiği yemekler (EVM.vitrin), yoksa o günün sırasına düşen yemek; her gün değişir.
+const VITRIN_SAAT = {S:3.5, A:3, B:2.5, C:2, D:1.5};
+function vitrinYemekleri(){
+  const gun = Math.floor((Date.now() + 3*3600e3) / 864e5), h = heroSecim(), r = h && heroRakip(h);
+  const havuz = (foodCache[EVM.mutfak]||[]).filter(f=>HERO_TUR.indexOf(f.tur)>=0 && !f.sadece_malzeme && ayniKaloriSuresi(f)!=null && !(h && f.id===h.id) && !(r && f.id===r.id))
+    .slice().sort((a,b)=> a.id < b.id ? -1 : 1);
+  return TIER_ORDER.map((t,i)=>{
+    const l = havuz.filter(f=>satietyToTier(f.doyuruculuk)===t && ayniKaloriSuresi(f)===VITRIN_SAAT[t]);
+    const bilinen = (EVM.vitrin[t]||[]).map(ad=>l.find(f=>f.ad===ad)).filter(Boolean);
+    const resimli = l.filter(f=>GORSEL.has(slugla(f.ad)));
+    const s = bilinen.length ? bilinen : resimli.length ? resimli : l;
+    return s.length ? {t, f:s[(gun+i) % s.length]} : null;
+  }).filter(Boolean);
+}
+function vitrinHtml(){
+  const l = vitrinYemekleri(); if(l.length<3) return '';
+  return '<h2 class="ev-b">'+EVM.ligB+'</h2><p class="ev-a">'+EVM.ligA+'</p><div class="vt">'+l.map(({t,f})=>{
+    const g = slugla(f.ad);
+    return '<button type="button" class="lb-sat tier-'+t+'" data-vit="'+f.id+'" data-m="'+f.mutfak+'"><span class="lb-no">'+t+'</span><span class="arow"><span class="fo">'+(GORSEL.has(g)?'<img class="athumb" src="/img/yemek/k/'+g+'.webp" alt="" width="78" height="60" loading="lazy" decoding="async">':'<span class="athumb bos"></span>')+'</span><span class="info"><span class="name">'+esc(String(f.ad).split(' (')[0])+'</span><span class="alt" style="display:block">'+TIER_KISA[t]+'</span></span></span><span class="lb-pu">'+saatStr(ayniKaloriSuresi(f))+'<small>'+LBM.saat+'</small></span></button>';
+  }).join('')+'</div>';
+}
+// Günün düellosu ana sayfada oynanır: karta dokunmak tahmindir. Ligler tahminden önce "?" damgasının arkasında.
+function evDuelloHtml(){
+  const d = duelloBugun(); if(!d) return '';
+  const k = duelloKayit(), oynadi = k && k.gun===duelloGun();
+  const kazan = acikmaSuresi(d.a) > acikmaSuresi(d.b) ? d.a : d.b;
+  const kart = f=>{ const t = satietyToTier(f.doyuruculuk), g = slugla(f.ad);
+    return '<button type="button" class="'+(oynadi ? t+(f.id===kazan.id?' kaz tier-'+t:'') : '')+'" '+(oynadi ? 'data-tus="duello"' : 'data-dv="'+f.id+'"')+'><span class="dv-f"><img src="/img/yemek/o/'+g+'.webp" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"><span class="dam">'+(oynadi ? t : '?')+'</span></span>'+esc(String(f.ad).split(' (')[0])+(oynadi ? '<small>'+saatStr(acikmaSuresi(f))+' '+LBM.saat+'</small>' : '')+'</button>'; };
+  const seri = duelloSeri().seri;
+  return '<h2 class="ev-b">'+(oynadi ? (k.dogru ? EVM.bildin : EVM.olmadi) : EVM.duB)+'</h2><p class="ev-a">'+(oynadi ? EVM.yarin+(seri>1 ? EVM.seriEk(seri) : '') : EVM.dokun)+'</p><div class="dv">'+kart(d.a)+kart(d.b)+'</div>';
+}
 function evTuslariCiz(){
-  const k = document.getElementById('evtus'); if(!k) return;
+  const k = document.getElementById('evtus'), u = document.getElementById('evust'); if(!k || !u) return;
   const ts = document.querySelector('.toplam-sayi');
   const ph = kisiselProteinHedefi();
   const bk = typeof bgBugunKcal==='function' ? bgBugunKcal() : null;
   const tk = typeof bgTokSatir==='function' ? bgTokSatir() : null;
-  const d = duelloBugun(), dk = duelloKayit();
-  const dAlt = dk && dk.gun===duelloGun() ? EVM.duelloOynadi+(duelloSeri().seri>1 ? EVM.seriEk(duelloSeri().seri) : '')
-    : d ? EVM.ikili(d.a.ad, d.b.ad) : EVM.duelloVars;
-  const tus = (id, b, alt, koyu, ek)=>'<button type="button" class="etus'+(koyu?' koyu':'')+(ek?' '+ek:'')+'" data-tus="'+id+'">'+evIk(id)+'<div><b>'+b+'</b><span>'+esc(alt)+'</span></div></button>';
-  // Plan kartı en üstte: mod şeridinin hemen altı, "Takıldığın yer"in üstü
+  const tus = (id, b, alt, ek)=>'<button type="button" class="etus'+(ek?' '+ek:'')+'" data-tus="'+id+'">'+evIk(id)+'<div><b>'+b+'</b><span>'+esc(alt)+'</span></div></button>';
+  u.innerHTML = vitrinHtml()
+    + '<button type="button" class="vt-ac" data-tus="ara">'+EVM.araA(ts ? ts.textContent : '800+')+'</button>'
+    + '<h2 class="ev-b">'+EVM.modB+'</h2>';
   // Ramazan bitene kadar plan kartının yerinde Ramazan kartı durur (ramazan.js; yalnız Türkçe sayfada)
   const ustKart = (typeof ramazanKarti==='function' && ramazanKarti()) || '<a class="evplan" href="'+EVM.planUrl+'" data-tus="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><div><b>'+EVM.planB+'</b><span>'+EVM.planA+'</span></div><span class="ok">→</span></a>';
   k.innerHTML = ustKart
+    + evDuelloHtml()
     + (typeof takilHtml==='function' ? takilHtml() : '')
-    + '<div class="evtus">'
-    + tus('ara', EVM.araB, EVM.araA(ts ? ts.textContent : '800+'))
+    + '<h2 class="ev-b">'+EVM.neB+'</h2><div class="evtus">'
     + tus('yesem', EVM.yesemB, EVM.yesemA)
     + tus('protein', EVM.protB, ph ? EVM.protA(ph) : EVM.protYok)
-    + tus('bugun', EVM.bugunB, tk ? tk.yazi : bk ? EVM.bugunKcal(bk) : EVM.bugunYok, false, tk ? (tk.tok ? 'canli tok' : 'canli ac') : '')
-    + tus('duello', EVM.duelloB, dAlt, true)
+    + tus('bugun', EVM.bugunB, tk ? tk.yazi : bk ? EVM.bugunKcal(bk) : EVM.bugunYok, tk ? (tk.tok ? 'canli tok' : 'canli ac') : '')
     + tus('meclis', EVM.meclisB, EVM.meclisA)
     + '</div>'
     + '<button type="button" class="link-btn ev-neden" data-tus="neden">'+EVM.neden+'</button>';
@@ -4020,11 +3998,14 @@ async function evListeAc(){
 }
 (function(){
   if(!YENI_EV) return;
-  // mod şeridi kubbenin altına, tuşlar onun altına
+  // sıra: günün yemeği, ligler, mod şeridi, kalanlar
   const hero = document.getElementById('hero'), sr = document.getElementById('surus'), sa = document.getElementById('surus-alt');
-  const et = document.createElement('div'); et.id = 'evtus';
-  hero.after(sr, sa, et);
-  et.addEventListener('click', e=>{
+  const eu = document.createElement('div'), et = document.createElement('div'); eu.id = 'evust'; et.id = 'evtus';
+  hero.after(eu, sr, sa, et);
+  const dokun = e=>{
+    const v = e.target.closest('[data-vit]'), dv = e.target.closest('[data-dv]');
+    if(v){ buzz(10); try{ window.va('event', {name:'ev_vitrin'}); }catch(err){} listedeAc(v.dataset.vit, v.dataset.m); return; }
+    if(dv){ duelloAc(); duelloSec(dv.dataset.dv); return; }
     const b = e.target.closest('[data-tus]'); if(!b) return;
     buzz(10);
     const t = b.dataset.tus;
@@ -4036,8 +4017,9 @@ async function evListeAc(){
     else if(t==='meclis') modAc('comm');
     else if(t==='duello') duelloAc();
     else if(t==='neden'){ window.scrollTo({top:0}); document.getElementById('btn-manif').click(); }
-  });
-  // kubbeye dokunmak "Listede gör" ile aynı
+  };
+  eu.addEventListener('click', dokun); et.addEventListener('click', dokun);
+  // günün yemeğine dokunmak "Listede gör" ile aynı
   hero.addEventListener('click', e=>{
     if(!document.body.classList.contains('ev') || e.target.closest('a,button')) return;
     const hb = document.getElementById('hero-btn'); if(hb) hb.click();
