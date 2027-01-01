@@ -31,7 +31,7 @@ h3+p{margin-top:0}
 .skor{display:flex;align-items:center;gap:18px}
 .harf{flex:0 0 84px;height:84px;border-radius:20px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif}
 .harf b{font-size:40px;line-height:1}
-.harf span{font-size:12px;font-weight:600;opacity:.9}
+.harf span{font-size:12px;line-height:1.1;font-weight:600;text-align:center;padding:2px 4px 0}
 .puan{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px;line-height:1}
 .puan small{font-size:16px;font-weight:600;color:var(--muted);margin-left:6px}
 .izah{color:var(--muted);font-size:15px;margin-top:4px}
@@ -64,7 +64,7 @@ footer{margin-top:40px;font-size:14px;color:var(--muted);text-align:center}
 .surgu .sl{position:relative;height:22px;border-radius:12px;background:#EEF1EE;box-shadow:inset 0 1px 3px rgba(0,0,0,.18),0 1px 0 #fff;margin-top:10px}
 .surgu .fl{position:absolute;left:0;top:0;bottom:0;border-radius:12px}
 .surgu .kb{position:absolute;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:linear-gradient(180deg,#fff,#E9ECE9);box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 0 0 1px #fff;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px}
-@media (max-width:480px){h1{font-size:28px}.makro b{font-size:16px}.makro div{padding:9px 2px}.harf{flex-basis:72px;height:72px}.puan{font-size:38px}}
+@media (max-width:480px){h1{font-size:28px}.makro b{font-size:16px}.makro div{padding:9px 2px}.harf{flex-basis:76px;height:76px}.harf b{font-size:32px}.harf span{font-size:11.5px}.puan{font-size:38px}}
 `;
 
 // alternatlar: [{ dil: 'en', href }] → hreflang bağlantıları (İngilizce karşılığı olan sayfalarda)

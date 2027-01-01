@@ -21,13 +21,14 @@ const MUTFAKLAR = [
 const MUTFAK = Object.fromEntries(MUTFAKLAR.map((m) => [m.id, m]));
 
 const LIG_BILGI = {
-  S: { kisa: 'Şampiyon', uzun: 'tok tutma şampiyonu, az kaloriyle uzun tokluk' },
-  A: { kisa: 'Güçlü', uzun: 'güçlü doyurucu, güvenilir seçim' },
-  B: { kisa: 'Orta', uzun: 'ortalama, idare eder' },
-  C: { kisa: 'Zayıf', uzun: 'zayıf doyurucu, çabuk acıktırır' },
+  S: { kisa: 'Efsane', uzun: 'tok tutma şampiyonu, az kaloriyle uzun tokluk' },
+  A: { kisa: 'Sağlam', uzun: 'güçlü doyurucu, güvenilir seçim' },
+  B: { kisa: 'İdare eder', uzun: 'ortalama, idare eder' },
+  C: { kisa: 'Çabuk acıktırır', uzun: 'zayıf doyurucu, çabuk acıktırır' },
   D: { kisa: 'Boş kalori', uzun: 'boş kalori, yedin ama doymadın' },
 };
-const LIG_RENK = { S: '#1E7A4C', A: '#5A9135', B: '#C2961B', C: '#D06C28', D: '#BF3B38' };
+// index.html'deki --s..--d ile aynı olmalı
+const LIG_RENK = { S: '#C95000', A: '#8B2FD9', B: '#1C6FDB', C: '#8A5636', D: '#69707C' };
 
 function lig(p) {
   if (p >= 200) return 'S';

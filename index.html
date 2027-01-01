@@ -49,13 +49,15 @@ window.va('beforeSend',function(ev){ try{ if(localStorage.getItem('pr_ben')==='1
 <style>
 :root{
   /* adaçayı zemin: taze, doğal, gıda · orman yeşili: güven, zemin · lime: seçili/aktif, tazelik
-     lig renkleri trafik ışığı mantığında: yeşil = ye, kırmızı = dur */
+     lig renkleri oyunlardaki nadirlik sırası gibi canlıdan sönüğe iner (01.01.2027); api/_veri.js LIG_RENK ile aynı olmalı.
+     iyi/kötü anlatan yerler lig rengini değil --iyi, --kotu, --yag kullanır */
   --paper:#E6EFE8; --card:#FFFFFF; --line:#D6E3D9; --line-strong:#C4D4C8;
   --ink:#0F1A13; --ink-muted:#5B6B60;
   --teal:#1F5C3B; --teal-dark:#15432A; --teal-wash:#E1EEE4;
   --forest:#0E2217; --lime:#D5EC62;
   --amber:#93701A; --danger:#B23A34;
-  --s:#1E7A4C; --a:#5A9135; --b:#C2961B; --c:#D06C28; --d:#BF3B38;
+  --s:#C95000; --a:#8B2FD9; --b:#1C6FDB; --c:#8A5636; --d:#69707C;
+  --iyi:#1E7A4C; --kotu:#BF3B38; --yag:#D06C28;
   --r-lg:28px; --r-md:18px; --r-sm:12px;
   --shadow:0 1px 2px rgba(14,34,23,.05),0 10px 24px -14px rgba(14,34,23,.20);
 }
@@ -93,25 +95,15 @@ h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;l
 .v-under{color:var(--teal-dark);border-color:var(--teal-dark);}
 .v-agree{color:var(--ink-muted);border-color:var(--line-strong);}
 .note{font-size:12px;color:var(--ink-muted);font-style:italic;margin:0 0 14px;line-height:1.5;}
-.tier{display:flex;border:1px solid var(--line-strong);margin-bottom:8px;background:var(--card);min-height:56px;}
-.tier-label{flex:0 0 46px;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;color:#FFFFFF;}
-.tier-S .tier-label{background:var(--s);} .tier-A .tier-label{background:var(--a);}
-.tier-B .tier-label{background:var(--b);} .tier-C .tier-label{background:var(--c);} .tier-D .tier-label{background:var(--d);}
-.tier-items{flex:1;display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:flex-start;}
 .chip{font-size:13px;background:var(--paper);border:1px solid var(--line-strong);padding:5px 9px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
 .chip .kcal{font-family:'Figtree',system-ui,sans-serif;font-size:10px;color:var(--ink-muted);}
 .chip.selected{border-color:var(--teal);background:var(--teal-wash);box-shadow:0 0 0 1px var(--teal);}
 .chip .mine{width:6px;height:6px;border-radius:50%;background:var(--teal);}
-.arow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);}
-.arow:last-child{border-bottom:none;}
-.arow .num{font-family:'Figtree',system-ui,sans-serif;font-size:11px;color:var(--ink-muted);width:20px;}
-.arow .lig{font-family:'Figtree',system-ui,sans-serif;font-weight:700;font-size:13px;width:18px;text-align:center;}
 .lig-S{color:var(--s);} .lig-A{color:var(--a);} .lig-B{color:var(--b);} .lig-C{color:var(--c);} .lig-D{color:var(--d);}
 .arow .info{flex:1;min-width:0;}
 .arow .name{font-weight:600;font-size:14px;}
 .arow .barwrap{height:6px;background:var(--teal-wash);margin-top:5px;max-width:240px;}
 .arow .bar{height:100%;background:var(--teal);}
-.arow .kcal{font-family:'Figtree',system-ui,sans-serif;font-size:11px;color:var(--ink-muted);min-width:56px;text-align:right;}
 .arow .favbtn{background:none;border:none;cursor:pointer;font-size:16px;line-height:1;padding:2px 0;width:16px;flex:none;color:var(--line-strong);}
 .arow .favbtn.on{color:#C7941C;}
 .arow .favbtn:hover{color:#C7941C;}
@@ -206,7 +198,7 @@ input[type=text],input[type=number]{width:100%;font-family:'Figtree',system-ui,s
 .nrow .nl{width:52px;}
 .nbar{flex:1;height:5px;background:var(--paper);}
 .nfill{height:100%;transition:width .5s ease;}
-.nf-p{background:var(--s);} .nf-l{background:#1F7A96;} .nf-y{background:var(--c);} .nf-s{background:#B84A72;}
+.nf-p{background:var(--iyi);} .nf-l{background:#1F7A96;} .nf-y{background:var(--yag);} .nf-s{background:#B84A72;}
 .nrow .ng{width:34px;text-align:right;}
 /* Kesifler ozel vitrin */
 .tab.hm{border-color:var(--amber);color:var(--amber);}
@@ -231,13 +223,13 @@ input[type=text],input[type=number]{width:100%;font-family:'Figtree',system-ui,s
 .metr{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
 .mchip{display:inline-flex;align-items:center;gap:6px;font-family:'Figtree',system-ui,sans-serif;font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-muted);border:1px solid var(--line);padding:4px 8px;border-radius:999px;background:var(--paper);white-space:nowrap;}
 .mchip.warn{border-color:var(--danger);color:var(--danger);}
-.mchip.cool{border-color:var(--s);color:var(--s);}
+.mchip.cool{border-color:var(--iyi);color:var(--iyi);}
 .gbars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;}
 .gbars i{width:3px;background:var(--line);border-radius:1px;display:block;}
 .gbars i:nth-child(1){height:5px;}
 .gbars i:nth-child(2){height:8px;}
 .gbars i:nth-child(3){height:12px;}
-.g-slow i.on{background:var(--s);}
+.g-slow i.on{background:var(--iyi);}
 .g-mid i.on{background:var(--amber);}
 .g-fast i.on{background:var(--danger);}
 
@@ -365,13 +357,13 @@ input[type=text],input[type=number]{width:100%;font-family:'Figtree',system-ui,s
 .ptabak{display:grid;gap:8px;margin-top:4px;}
 .pt{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:9px 0;border-bottom:1px dashed var(--line);}
 .pt:last-child{border-bottom:none;}
-.pt .ptg{font-family:'Figtree',system-ui,sans-serif;font-size:12px;color:var(--s);min-width:52px;text-align:right;font-weight:600;}
+.pt .ptg{font-family:'Figtree',system-ui,sans-serif;font-size:12px;color:var(--iyi);min-width:52px;text-align:right;font-weight:600;}
 .pt .ptk{font-family:'Figtree',system-ui,sans-serif;font-size:11px;color:var(--ink-muted);min-width:62px;text-align:right;}
 .vrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px;}
 .vrow:last-child{border-bottom:none;}
 .vrow .vn{flex:1;min-width:0;}
 .vrow .vbar{width:88px;height:6px;background:var(--paper);border-radius:2px;overflow:hidden;}
-.vrow .vfill{height:100%;background:var(--s);border-radius:2px;transition:width .6s cubic-bezier(0.22,1,0.36,1);}
+.vrow .vfill{height:100%;background:var(--iyi);border-radius:2px;transition:width .6s cubic-bezier(0.22,1,0.36,1);}
 .vrow .vv{font-family:'Figtree',system-ui,sans-serif;font-size:12px;color:var(--ink);min-width:44px;text-align:right;font-weight:600;}
 .igne-kart ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.igne-kart li{margin:5px 0}
 .pnot{border:1px solid var(--danger);background:rgba(165,52,44,0.08);border-radius:var(--r-sm);padding:11px 13px;font-size:12.5px;line-height:1.6;color:var(--ink);}
@@ -506,23 +498,11 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .seg button{flex:1;border:none;background:none;border-radius:999px;padding:11px 8px;font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:13.5px;color:var(--ink-muted);cursor:pointer;transition:background .2s ease,color .2s ease;}
 .seg button.on{background:var(--forest);color:#FFFFFF;}
 
-/* tier blokları: harf solda, renkli sütunda */
-.tier-S{--tc:var(--s);} .tier-A{--tc:var(--a);} .tier-B{--tc:var(--b);} .tier-C{--tc:var(--c);} .tier-D{--tc:var(--d);}
-.tier{border:none;border-radius:var(--r-md);overflow:clip;box-shadow:var(--shadow);background:var(--card);margin-bottom:12px;}
-.tier-label{flex:0 0 66px;padding:12px 4px;}
-.tl-in{display:flex;flex-direction:column;align-items:center;gap:4px;}
-.tliste .tier-label{align-items:flex-start;justify-content:center;}
-.tliste .tl-in{position:sticky;top:84px;}
-.tl-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:36px;line-height:1;}
-.tl-a{font-family:'Figtree',system-ui,sans-serif;font-weight:700;font-size:8.5px;letter-spacing:0.1em;text-transform:uppercase;text-align:center;line-height:1.25;opacity:.95;}
-.tl-n{font-family:'Figtree',system-ui,sans-serif;font-size:10px;font-weight:600;opacity:.72;}
-.tier-rows{flex:1;min-width:0;padding:2px 12px 2px 14px;}
-.arow{gap:8px;padding:11px 0;}
+/* --tc lig rengi, --tl başlıktaki parlak köşe, --tk koyu tonu */
+.tier-S{--tc:var(--s);--tl:#FF9320;--tk:#983B00;} .tier-A{--tc:var(--a);--tl:#B86BFF;--tk:#6317A8;} .tier-B{--tc:var(--b);--tl:#4FA8FF;--tk:#0F4FA6;}
+.tier-C{--tc:var(--c);--tl:#C98A5E;--tk:#633A21;} .tier-D{--tc:var(--d);--tl:#99A1AE;--tk:#4A505B;} .tier-X{--tc:#57526A;--tl:#7A7492;--tk:#3B374A;}
 .arow .barwrap{background:var(--paper);max-width:none;}
 .arow .bar{background:var(--tc,var(--teal));}
-.arow .acts{display:flex;align-items:center;gap:6px;flex:none;}
-.arow .favbtn,.arow .menubtn{width:22px;text-align:center;}
-.arow .kcal{min-width:50px;}
 
 /* profil */
 .p-baslik{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;margin:0 0 4px;}
@@ -576,7 +556,6 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .arow .detay{flex-basis:100%;margin-top:2px;}
 .arow .detay .nut{max-width:none;}
 /* Tokluk adımları: her daire 1 saat, yarım saat çizgiyi yarıya kadar doldurur. Renk lig rengi (--tc). */
-.arow .tsure{flex-basis:100%;display:flex;align-items:center;margin:1px 0 0 56px;max-width:330px;}
 .tsure .td{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--tc,var(--teal));background:var(--card);opacity:.45;position:relative;}
 .tsure .td.on{background:var(--tc,var(--teal));opacity:1;animation:tdPop .32s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--k)*80ms + var(--i,0)*35ms);}
 .tsure .td.on::after{content:'';position:absolute;left:4px;top:3.5px;width:5px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);}
@@ -584,17 +563,16 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
 .tsure .tl i{position:absolute;left:0;top:0;bottom:0;background:var(--tc,var(--teal));transform-origin:left;animation:tlDol .3s ease-out both;animation-delay:calc(var(--k)*80ms + var(--i,0)*35ms);}
 .tsure b{margin-left:9px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:13px;white-space:nowrap;}
 .tsure b small{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:10px;color:var(--ink-muted);}
-.arow .roz-w{flex-basis:100%;margin:2px 0 0 56px;}
 .roz{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:var(--teal-wash);color:var(--teal);font-size:11.5px;font-weight:600;white-space:nowrap;}
 .roz .ri{width:18px;height:18px;border-radius:50%;background:var(--card);display:grid;place-items:center;}
 .roz svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 .roz b{font-weight:800;}
 .roz.sicak{background:#FBE6E4;color:#8F2A26;}
-.roz.sicak svg{stroke:var(--d);}
+.roz.sicak svg{stroke:var(--kotu);}
 .sivi{background:var(--teal-wash);border-left:4px solid var(--teal);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px;line-height:1.5;color:var(--ink);}
-.sivi.sicak{background:#FBE6E4;border-color:var(--d);}
+.sivi.sicak{background:#FBE6E4;border-color:var(--kotu);}
 .sivi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;margin-bottom:2px;}
-.sivi u{text-decoration:none;font-weight:700;color:var(--s);}
+.sivi u{text-decoration:none;font-weight:700;color:var(--iyi);}
 .hero-tok{margin:-4px auto 24px;max-width:300px;}
 .hero-tok .tsure{--tc:var(--lime);display:flex;align-items:center;}
 .hero-tok .td{width:24px;height:24px;border-width:2.5px;background:transparent;opacity:.5;}
@@ -709,11 +687,6 @@ body:not(.ev) #stickybar{animation:fadeUp .3s ease both;}
   .tabs{flex-wrap:wrap;overflow:visible;padding:2px 0 8px;}
   .tabwrap::after{display:none;}
   .turs{flex-wrap:wrap;overflow:visible;}
-  .tliste .tl-in{top:24px;}
-  .tier-label{flex-basis:88px;}
-  .tl-h{font-size:44px;}
-  .tl-a{font-size:9.5px;}
-  .tier-rows{padding:4px 18px 4px 20px;}
   .arow .detay .nut{max-width:520px;}
   .hero{padding:80px 40px 40px;border-radius:50% 50% 40px 40px / 34% 34% 40px 40px;}
   .hero-harf{font-size:380px;}
@@ -804,7 +777,7 @@ body.meclis #stickybar, body.meclis #turs{display:none;}
 .bk-sat small{font-size:11px;color:rgba(255,255,255,.6);}
 .mr-saat{flex:none;min-width:46px;text-align:right;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;color:var(--teal-dark);}
 .mr-saat.az{color:var(--ink-muted);font-weight:700;}
-.hk-kavga{margin-top:10px;font-size:12.5px;line-height:1.45;background:#FBEFE6;border-left:3px solid var(--c, #D06C28);border-radius:8px;padding:8px 10px;}
+.hk-kavga{margin-top:10px;font-size:12.5px;line-height:1.45;background:#FBEFE6;border-left:3px solid var(--yag);border-radius:8px;padding:8px 10px;}
 .hk-kavga.uyum{background:var(--card);border-left-color:var(--teal);}
 .m-bosnot{margin:0;color:var(--ink-muted);font-style:italic;font-size:13px;line-height:1.5;}
 .rrehber{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:14px;}
@@ -887,7 +860,6 @@ body.meclis #stickybar, body.meclis #turs{display:none;}
 .hk-ic{font-size:12px;color:var(--ink-muted);line-height:1.5;margin-top:10px;background:var(--card);border-radius:10px;padding:9px 10px;}
 .hk-ic b{color:var(--ink);font-weight:600;}
 .seo-list a,#seo p a{color:inherit;text-decoration-color:var(--line-strong);text-underline-offset:3px}
-.arow .athumb{flex:none;width:48px;height:36px;border-radius:8px;object-fit:cover;background:var(--paper);display:block;}
 .arow .detay .adfoto{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:2px 0 8px;background:var(--paper);}
 .arow .detay .asayfa{display:inline-block;margin-top:6px;font-weight:600;color:var(--teal);}.arow .detay .asayfa + .asayfa{margin-left:14px;}
 .lseridi{margin:22px 0 8px;}
@@ -1041,9 +1013,6 @@ body.yeniev.ev .surus-alt .sa-y small{font-size:12px;}
 .hero-sen b{font-weight:800;}
 body.arama .surus, body.arama .surus-alt, body.profil .surus, body.profil .surus-alt, body.meclis .surus, body.meclis .surus-alt{display:none;}
 body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--forest));color:#FFFFFF;}
-.surus-tek .tier-rows{padding-left:12px;}
-.surus-tek .sw{position:relative;padding-left:26px;}
-.surus-tek .sw::before{content:attr(data-l);position:absolute;left:0;top:16px;width:20px;height:20px;border-radius:6px;background:var(--tc);color:#FFFFFF;font:800 11px/20px 'Figtree',system-ui,sans-serif;text-align:center;}
 .mod-mini{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:var(--forest);color:#FFFFFF;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
 .mod-mini svg{width:18px;height:18px;}
 #stickybar.yapisik .mod-mini{display:flex;}
@@ -1062,14 +1031,89 @@ body[data-surus] .avatar{background:color-mix(in srgb, var(--teal) 55%, var(--fo
 .mbas .mb-y b{font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mbas .mb-y small{font-size:12px;color:var(--ink-muted);margin-top:2px;}
 .mbas .mb-d{flex:none;font-size:12.5px;font-weight:700;background:var(--forest);color:#FFFFFF;border-radius:999px;padding:8px 12px;}
-/* ---------- Lig harfi geri planda, saat önde (11.12) ---------- */
-.tl-a{font-size:10.5px;letter-spacing:.06em;}
 .tsure b{font-size:17px;}
 .tsure b small{font-size:11.5px;}
-.surus-tek .sw{padding-left:0;}
-.surus-tek .sw::before{display:none;}
-/* içecek ve malzeme: süre verilmeyenler kendi grubunda */
-.tier-X .tier-label{background:var(--ink-muted);}
+/* ---------- Lig blokları (01.01.2027) ----------
+   Lig rengi bloğun tamamını kaplar, ortada beyaz kart durur; solda sıra, sağda puan. Fotoğrafın köşesinde ligin damgası. */
+.lb,.lb-tek{margin:0 -16px 8px;}
+.lb{color:#FFFFFF;background:radial-gradient(150px 150px at 0 0,var(--tl),var(--tc)) var(--tc);padding:16px 0 14px;scroll-margin-top:84px;}
+.lb-bas{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;column-gap:6px;padding:0 14px 14px 8px;}
+.lb-harf{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:68px;line-height:.8;text-align:center;text-shadow:0 3px 0 var(--tk);}
+.lb-harf svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;display:block;margin:0 auto;}
+.lb-ad{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;line-height:1.05;margin:0;letter-spacing:-.005em;}
+.lb-bas p{font-size:14px;line-height:1.3;font-weight:600;margin:4px 0 0;}
+.lb-n{align-self:start;background:var(--tk);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;white-space:nowrap;}
+.lb-sat{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;align-items:start;margin-bottom:7px;color:#FFFFFF;}
+.lb-no,.lb-pu{min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.lb-no{font-size:18px;grid-column:1;}
+.lb-pu{font-size:25px;grid-column:3;}
+.lb-pu small{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:12px;line-height:1.15;margin-top:4px;text-align:center;}
+.lb-sat .arow{--card:#FFFFFF;--paper:#F4F2F8;--ink:#17151F;--ink-muted:#605C6E;--line:#E5E2EC;--line-strong:#D0CCDA;--teal:var(--tc);--teal-dark:var(--tk);--teal-wash:#F1EEF7;--forest:#1E1B29;--lime:#FFFFFF;
+  grid-column:2;display:flex;flex-wrap:wrap;align-items:center;background:#FFFFFF;color:var(--ink);border-radius:14px;padding:7px 4px 7px 7px;min-height:74px;}
+.arow .fo{position:relative;flex:none;width:78px;height:60px;margin-right:13px;}
+.arow .athumb{display:block;width:100%;height:100%;border-radius:9px;object-fit:cover;background:#E9E6F0;}
+.dam{position:absolute;right:-9px;bottom:-4px;width:29px;height:29px;border-radius:50%;background:var(--tc);color:#FFFFFF;border:2.5px solid #FFFFFF;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;line-height:1;transform:rotate(-14deg);}
+.dam::after{content:'';position:absolute;inset:1.5px;border-radius:50%;border:1px solid rgba(255,255,255,.6);}
+.lb-sat .arow .name{font-size:15.5px;line-height:1.2;text-wrap:balance;overflow-wrap:break-word;}
+.arow .alt{font-size:13px;line-height:1.3;color:var(--ink-muted);margin-top:4px;}
+.arow .alt span{white-space:nowrap;}
+.arow .roz-w{margin-top:4px;}
+.arow .roz{display:inline;padding:0;background:none;color:var(--ink-muted);font-size:12.5px;font-weight:500;line-height:1.3;white-space:normal;}
+.arow .roz.sicak{color:#8F2A26;} .arow .roz .ri{display:none;}
+.lb-sat .arow .menubtn{align-self:center;width:40px;height:44px;font-size:25px;font-weight:500;text-align:center;color:var(--tc);}
+.lb-sat .arow .menubtn.on{color:#FFFFFF;background:radial-gradient(circle at center,var(--tc) 14px,transparent 15px);}
+.lb-sat .arow .detay{padding:4px 7px 6px 3px;}
+.arow .detay .favbtn{display:inline-flex;align-items:center;gap:6px;width:auto;border:1.5px solid var(--line-strong);border-radius:999px;padding:8px 13px;margin:2px 0 8px;font:600 13px/1 'Figtree',system-ui,sans-serif;color:var(--ink);}
+.arow .detay .favbtn i{font-style:normal;font-size:16px;line-height:.8;color:var(--line-strong);}
+.arow .detay .favbtn.on{border-color:#C7941C;} .arow .detay .favbtn.on i{color:#C7941C;}
+/* açık satır: kart iki yana yayılır, sıra ve puan kenara çekilir */
+.lb-sat:has(.arow.acik){grid-template-columns:0 minmax(0,1fr) 0;padding:0 10px;}
+.lb-sat:has(.arow.acik) > .lb-no,.lb-sat:has(.arow.acik) > .lb-pu{display:none;}
+.lb.kis .lb-sat:nth-child(n+4){display:none;}
+.lb-dh{display:block;width:calc(100% - 108px);margin:10px 64px 0 44px;border:0;border-radius:12px;background:var(--tk);color:#FFFFFF;font:600 14px/1.2 'Figtree',system-ui,sans-serif;padding:14px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.lb-dh:active,.cub button:active{transform:scale(.98);}
+.lb-tek .lb-sat{background:var(--tc);margin:0 0 4px;padding:5px 0;}
+.lb-tek .lb-sat:has(.arow.acik){padding:5px 10px;}
+.cub{display:flex;gap:5px;margin:0 -4px 14px;}
+.cub button{flex:1;min-width:0;height:50px;border:0;border-radius:10px;background:var(--tc);color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:21px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cub small{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:12px;line-height:1;margin-top:4px;}
+@media (max-width:374px){
+  .lb-sat{grid-template-columns:36px minmax(0,1fr) 54px;} .lb-pu{font-size:21px;} .lb-no{font-size:16px;}
+  .arow .fo{width:62px;height:52px;margin-right:12px;} .lb-sat .arow .menubtn{width:32px;}
+  .lb-dh{width:calc(100% - 90px);margin-inline:36px 54px;} .lb-ad{font-size:22px;}
+}
+@media (min-width:600px){
+  .lb,.lb-tek{margin-inline:0;} .lb{border-radius:24px;margin-bottom:12px;} .lb-tek .lb-sat{border-radius:16px;} .cub{margin-inline:0;}
+}
+@media (min-width:900px){
+  .lb-sat{grid-template-columns:64px minmax(0,1fr) 88px;} .lb-no{font-size:22px;} .lb-pu{font-size:30px;} .lb-no,.lb-pu,.lb-sat .arow{min-height:88px;}
+  .arow .fo{width:96px;height:74px;margin-right:18px;} .lb-sat .arow .name{font-size:18px;} .arow .alt{font-size:14px;}
+  .lb-bas{grid-template-columns:84px minmax(0,1fr) auto;padding:4px 20px 18px 10px;} .lb-ad{font-size:30px;} .lb-harf{font-size:78px;}
+  .lb-dh{width:calc(100% - 152px);margin-inline:64px 88px;}
+}
+/* Liste sayfasında renk lige aittir: zemin koyu ve nötr, mod yalnız kendi tuşunu boyar. */
+.mod-mini{--mr:#C9A23A;--my:#2E2205;}
+body[data-surus="spor"] .mod-mini{--mr:#C9352B;--my:#FFFFFF;} body[data-surus="eko"] .mod-mini{--mr:#2F78C9;--my:#FFFFFF;}
+body.ligsayfa{background:#14121C;}
+body.ligsayfa .wrap{--paper:#14121C;--card:#2A2638;--ink:#F6F4FB;--ink-muted:#B9B5C9;--line:#343046;--line-strong:#4A4560;--teal:#CFC6FF;--teal-dark:#CFC6FF;--teal-wash:#2A2638;--forest:#FFFFFF;--amber:#F0C864;color:var(--ink);}
+body.ligsayfa .surus,body.ligsayfa .surus-alt{display:none;}
+body.ligsayfa .ev-geri{color:#14121C;}
+body.ligsayfa .tab.active,body.ligsayfa .mbas .mb-d{color:#14121C;}
+body.ligsayfa .tab.hm.active{color:#14121C;}
+body.ligsayfa .turb.sec{background:#FFFFFF;border-color:#FFFFFF;color:#14121C;}
+body.ligsayfa .ara-hap.acik{color:#14121C;}
+body.ligsayfa .note{font-style:normal;font-size:13px;color:var(--ink-muted);}
+body.ligsayfa .mod-mini{display:flex;right:14px;width:40px;height:40px;background:var(--mr);color:var(--my);}
+body.ligsayfa .mod-mini svg{width:21px;height:21px;}
+body.ligsayfa #stickybar .tabwrap{padding-right:50px;}
+body.ligsayfa .tabwrap::after{right:50px;}
+body.ligsayfa #stickybar.yapisik{border-bottom:1px solid var(--line);}
+body.ligsayfa .mbas{padding-right:64px;}
+body.ligsayfa .altmenu{background:#2A2638;box-shadow:0 16px 34px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);}
+body.ligsayfa .nbtn{color:#B9B5C9;} body.ligsayfa .nbtn.on{background:#FFFFFF;color:#14121C;}
+body.ligsayfa .avatar{background:#C95000;}
+body.ligsayfa #toast{background:#FFFFFF;color:#14121C;} body.ligsayfa #bg-toast{--forest:#2A2638;}
+#toast{width:max-content;max-width:calc(100vw - 32px);text-align:center;}
 /* ana sayfa: niyet kartları tuşların üstünde, açıklama kutusu yok (şerit kendini anlatıyor) */
 body.yeniev.ev .surus-alt{display:none;}
 #evtus > .evplan{margin:0 0 14px;}
@@ -1080,7 +1124,6 @@ body.yeniev.ev .surus-alt{display:none;}
 body.yeniev .surus .sm{flex-direction:column;gap:1px;padding:8px 2px;}
 body.yeniev .surus .sm svg{display:none;}
 .surus .sm small{font:600 10.5px/1.2 'Figtree',system-ui,sans-serif;opacity:.72;}
-@media (min-width:700px){ .tl-a{font-size:12px;} }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"PlateRank","url":"https://platerank.dev/","description":"Yemekleri kalori başına doyuruculuğa göre sıralayan topluluk destekli tier listesi.","inLanguage":"tr-TR"},{"@type":"ItemList","name":"En doyurucu yiyecekler","description":"Kalori başına doyuruculuk skoru en yüksek yemekler.","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"name":"Ayran"},{"@type":"ListItem","position":2,"name":"Lupin tabule salatası"},{"@type":"ListItem","position":3,"name":"Tempeh sote"},{"@type":"ListItem","position":4,"name":"Haşlanmış patates"},{"@type":"ListItem","position":5,"name":"Miso çorbası"},{"@type":"ListItem","position":6,"name":"Seitan sote"},{"@type":"ListItem","position":7,"name":"Tempeh şiş (sebzeli)"},{"@type":"ListItem","position":8,"name":"Quorn taco kasesi"},{"@type":"ListItem","position":9,"name":"Kenevirli Quorn sezar salata"},{"@type":"ListItem","position":10,"name":"Wonton çorbası"},{"@type":"ListItem","position":11,"name":"Minestrone çorbası"},{"@type":"ListItem","position":12,"name":"Mercimek çorbası"},{"@type":"ListItem","position":13,"name":"Yayla çorbası"},{"@type":"ListItem","position":14,"name":"Ezogelin çorbası"},{"@type":"ListItem","position":15,"name":"Ceviche"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"En doyurucu yiyecekler hangileri?","acceptedAnswer":{"@type":"Answer","text":"Kalori başına en çok tokluk veren yiyecekler yüksek su hacmi, protein ve lif içerenlerdir: ayran, haşlanmış patates, mercimek ve miso gibi çorbalar, tempeh ve seitan gibi yoğun bitkisel proteinler, ızgara tavuk göğsü ve yağsız balık. PlateRank bu yemekleri S ligine yerleştirir."}},{"@type":"Question","name":"Doyuruculuk skoru nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Puan ölçülmüş bir değer değil, yemekleri birbirine göre sıralayan bir hesaptır. Porsiyon başına protein ve lif puanı yükseltir, kalori yoğunluğu ve şeker düşürür; makro tablosunda görünmeyen su hacmi yüzünden çorba ve sulu yemekler ayrıca elle yukarı alınır ve her yemek kendi türündeki komşularına göre yerleştirilir. 200 üzeri S ligi, 70 altı D ligidir."}},{"@type":"Question","name":"Az kalorili ama doyurucu ne yenir?","acceptedAnswer":{"@type":"Answer","text":"100 kalorinin altında en yüksek tokluk veren seçenekler ayran (65 kcal), miso çorbası (80 kcal), karpuz (85 kcal), tavuk suyu çorbası (90 kcal) ve cacıktır (90 kcal). Hepsi PlateRank'te S ligindedir."}},{"@type":"Question","name":"Bu verinin API'si var mı?","acceptedAnswer":{"@type":"Answer","text":"Evet, tüm yemek veri seti salt-okunur bir REST API üzerinden herkese açık. https://hpxnektzsrdhqzwwkfau.supabase.co/rest/v1/yemekler adresine apikey başlığıyla istek atman yeterli, kayıt veya izin gerekmez."}}]}]}
@@ -1413,26 +1456,48 @@ function hmBanner(){
 const TIER_ORDER = ['S','A','B','C','D'];
 const TIER_NUM = {S:5,A:4,B:3,C:2,D:1};
 const TIER_INFO = {
-  S:'Tok tutma şampiyonu · az kaloriyle uzun tokluk',
-  A:'Güçlü doyurucu · güvenilir seçim',
-  B:'Ortalama · idare eder',
-  C:'Zayıf doyurucu · çabuk acıktırır',
+  S:'Efsane · az kaloriyle uzun tokluk',
+  A:'Sağlam · güvenilir seçim',
+  B:'İdare eder · kalorisine göre ortalama',
+  C:'Çabuk acıktırır · kalorisine göre kısa tutar',
   D:'Boş kalori · yedin ama doymadın'
 };
-const TIER_KISA = {S:'Şampiyon', A:'Güçlü', B:'Orta', C:'Zayıf', D:'Boş kalori', X:'İçecek, malzeme'};
-function tierLabelHtml(t, n){
-  return `<div class="tier-label"><div class="tl-in"><span class="tl-a">${TIER_KISA[t]}</span>${n!=null?`<span class="tl-n">${n}</span>`:''}</div></div>`;
+const TIER_KISA = {S:'Efsane', A:'Sağlam', B:'İdare eder', C:'Çabuk acıktırır', D:'Boş kalori', X:'İçecek, malzeme'};
+// Liste metinleri: İngilizce karşılığı api/_ceviri_en.js'te tek parça
+const LBM = {
+  ort:s=>'300 kalorisi ~'+s+' saat tok tutar', xalt:'Tok tutma süresi verilmez',
+  n:n=>n+' yemek', daha:n=>n+' yemek daha', daralt:'Daralt', puan:'puan', saat:'saat', yuzde:'g / 100 kcal', prot:n=>n+' g protein', puanli:n=>n+' puan',
+  git:(l,ad)=>l+' ligi: '+ad, fav:'Favori', renk:' Kartın rengi yemeğin ligi.',
+  not:'Puan, aynı kaloriyle ne kadar tok tuttuğu. Kalori ve saat 1 porsiyon içindir, 100 g değil.'
+};
+// Listeler lig bloklarına bölünür; renk bloğun tamamını kaplar.
+// kisalt: her ligden ilk 3 yemek görünür, kalanı tuşla açılır. Açık ligler JS'te tutulur ki render kapatmasın.
+const LIG_ILK = 3;
+let acikLigler = new Set();
+function ligAnahtar(t){ return currentCuisine+'|'+turSec+'|'+t; }
+// bir satır: solda sıra, ortada beyaz kart, sağda moda göre değer
+function ligSatirHtml(f, i, no, t, max, favs, menuSet){
+  let sag;
+  if(surus==='spor' && currentMode==='auto') sag = f.protein==null || !f.kcal ? '' : saatStr((f.protein/f.kcal*100).toFixed(1))+'<small>'+LBM.yuzde+'</small>';
+  else if(t==='X') sag = '';
+  else if(surus==='eko' && currentMode==='auto'){ const s = acikmaSuresi(f); sag = s==null ? '' : saatStr(s)+'<small>'+LBM.saat+'</small>'; }
+  else sag = f.doyuruculuk+'<small>'+LBM.puan+'</small>';
+  return '<span class="lb-no">'+(no||'')+'</span>'+arowHtml(f,i,max,favs,menuSet)+'<span class="lb-pu">'+sag+'</span>';
 }
-// Liste lig bloklarına bölünür: harf solda renkli sütunda, yemekler sağda.
-function tierListHtml(foods, max, favs, menuSet){
+function tierListHtml(foods, max, favs, menuSet, kisalt){
   const g = {S:[],A:[],B:[],C:[],D:[],X:[]};
   foods.forEach(f=>g[saatsiz(f) ? 'X' : satietyToTier(f.doyuruculuk)].push(f));
-  let h = '';
-  TIER_ORDER.concat('X').forEach(t=>{
-    if(!g[t].length) return;
-    h += `<div class="tier tier-${t} tliste">${tierLabelHtml(t, g[t].length)}<div class="tier-rows">`;
-    g[t].forEach((f,i)=>{ h += arowHtml(f,i,max,favs,menuSet); });
-    h += '</div></div>';
+  const dolu = TIER_ORDER.concat('X').filter(t=>g[t].length);
+  let h = '', no = 0;
+  if(kisalt && dolu.length>1) h += '<div class="cub">'+dolu.filter(t=>t!=='X').map(t=>`<button type="button" class="tier-${t}" data-lbgit="${t}" aria-label="${LBM.git(t, TIER_KISA[t])}">${t}<small>${g[t].length}</small></button>`).join('')+'</div>';
+  dolu.forEach(t=>{
+    const l = g[t], n = l.length, sureli = l.map(tamAyniSure).filter(x=>x!=null);
+    const ort = sureli.length ? sureli.reduce((a,b)=>a+b,0)/sureli.length : null;
+    const uzun = kisalt && n > LIG_ILK+2;
+    const acik = !uzun || acikLigler.has(ligAnahtar(t)) || l.some((f,i)=>i>=LIG_ILK && acikSatirlar.has(f.id));
+    h += `<section class="lb tier-${t}${acik?'':' kis'}" data-lb="${t}"><div class="lb-bas"><span class="lb-harf" aria-hidden="true">${t==='X'?IK_DAMLA:t}</span><div><h2 class="lb-ad">${TIER_KISA[t]}</h2>${t==='X'?'<p>'+LBM.xalt+'</p>':(ort!=null?'<p>'+LBM.ort(saatStr(Math.round(ort*10)/10))+'</p>':'')}</div><span class="lb-n">${LBM.n(n)}</span></div><div class="lb-rows">`;
+    l.forEach((f,i)=>{ if(t!=='X') no++; h += '<div class="lb-sat">'+ligSatirHtml(f,i,t==='X'?0:no,t,max,favs,menuSet)+'</div>'; });
+    h += '</div>'+(uzun?`<button type="button" class="lb-dh" data-lbac="${t}" aria-expanded="${acik}">${acik?LBM.daralt:LBM.daha(n-LIG_ILK)}</button>`:'')+'</section>';
   });
   return h;
 }
@@ -1462,6 +1527,7 @@ function ayniKaloriSuresi(f){
   if(!sureVar(f)) return null;
   return Math.round(tabanSaat(300)*verimKatsayi(f.doyuruculuk)*2)/2;
 }
+function tamAyniSure(f){ return sureVar(f) ? tabanSaat(300)*verimKatsayi(f.doyuruculuk) : null; }   // lig ortalaması için yuvarlanmamış
 function saatStr(t){ return String(t).replace('.',','); }
 // ---------- Takas kartı: aynı proteini daha uzun tok tutan yemek (tercihen başka mutfaktan) ----------
 // Bütün yayındaki yemekler bir kez çekilir; sonuçlar yemek id'sine göre önbellekte tutulur.
@@ -1860,6 +1926,8 @@ function render(){
   document.body.classList.toggle('arama', aramaAktif && !ev);
   document.body.classList.toggle('profil', ['bilgi','fav','menu'].indexOf(currentMode)>=0);
   document.body.classList.toggle('meclis', currentMode==='comm');
+  document.body.classList.toggle('ligsayfa', currentMode==='auto');   // liste: renk lige ait, mod sayfayı boyamaz
+  temaRengi();
   renderNav();
   renderSelam();
   const content = document.getElementById('content');
@@ -2056,44 +2124,38 @@ function renderAuto(){
   if(aramaAktif) html += '<div class="sonucbilgi">"'+esc(arama)+'" için '+foods.length+' sonuç · tüm mutfaklarda arandı</div>';
   else if(currentCuisine==='hm') html += hmBanner();
   html += foods.some(f=>ayniKaloriSuresi(f)!=null)
-    ? `<p class="note">Saat ve kalori 1 porsiyon içindir, 100 g değil.${surus==='konfor' ? ' Soldaki renk: kalorisine göre ne kadar tok tuttuğu.' : ''}</p>`
+    ? '<p class="note">'+(surus==='konfor' ? LBM.not : '<b>'+SURUS[surus].niyet+':</b> '+SURUS[surus].alt+'.'+LBM.renk)+'</p>'
     : `<p class="note">Bu bölümde tok tutma süresi yok: ${foods.every(f=>f.tur==='icecek') ? 'içecekler mideden hızlı geçer, içilen kalori tok tutmaz' : (foods.every(f=>f.sadece_malzeme) ? 'malzeme tek başına öğün değil, süre içinde olduğu yemekte hesaplanır' : 'içecekler mideden hızlı geçer, malzemeler tek başına öğün değil')}. Kaloriler 1 porsiyon içindir. Satıra dokununca nedenini görürsün.</p>`;
   if(currentCuisine==='market' && !aramaAktif) html += `<p class="note">Bu sekmedeki ürünlerin besin değerleri <a href="https://tr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> veri tabanından alınmıştır, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> lisansıyla.</p>`;
   const _ms = new Set(typeof bgBugunIdleri==='function' ? bgBugunIdleri() : myMenu());
-  html += surus==='konfor' ? tierListHtml(foods, max, myFavs(), _ms) : surusListeHtml(foods, max, myFavs(), _ms);
+  html += surus==='konfor' ? tierListHtml(foods, max, myFavs(), _ms, !aramaAktif) : surusListeHtml(foods, max, myFavs(), _ms);
   return html;
 }
 
 function arowHtml(f,i,max,favs,menuSet){
     const lig = satietyToTier(f.doyuruculuk);
-    const pct = Math.max(5,(f.doyuruculuk/max)*100);
     const nut = f.protein==null ? '' : `<div class="nut">
         <div class="nrow"><span class="nl">protein</span><div class="nbar"><div class="nfill nf-p" style="width:${Math.min(100,(f.protein/35)*100)}%"></div></div><span class="ng">~${f.protein}g</span></div>
         <div class="nrow"><span class="nl">lif</span><div class="nbar"><div class="nfill nf-l" style="width:${Math.min(100,(f.lif/10)*100)}%"></div></div><span class="ng">~${f.lif}g</span></div>
         <div class="nrow"><span class="nl">yağ</span><div class="nbar"><div class="nfill nf-y" style="width:${Math.min(100,(f.yag/36)*100)}%"></div></div><span class="ng">~${f.yag}g</span></div>
         ${f.seker!=null?`<div class="nrow"><span class="nl">şeker</span><div class="nbar"><div class="nfill nf-s" style="width:${Math.min(100,(f.seker/30)*100)}%"></div></div><span class="ng">~${f.seker}g</span></div>`:''}
       </div>`;
-    const g = sekerSoku(f);
     const t = acikmaSuresi(f);
     const fav = favs.has(f.id);
     const inMenu = menuSet ? menuSet.has(f.id) : false;
     const slug = f.sadece_malzeme ? null : slugla(f.ad);
     const gs = slug && GORSEL.has(slug) ? slug : null;
-    const kucukGorsel = gs ? `<img class="athumb" src="/img/yemek/k/${gs}.webp" alt="" width="48" height="36" loading="lazy" decoding="async">` : `<span class="athumb bos"></span>`;
+    const damga = saatsiz(f) ? '' : `<span class="dam" aria-hidden="true">${lig}</span>`;
+    const kucukGorsel = (gs ? `<img class="athumb" src="/img/yemek/k/${gs}.webp" alt="" width="78" height="60" loading="lazy" decoding="async">` : `<span class="athumb bos"></span>`) + damga;
+    const ekDeger = surus==='spor' && currentMode==='auto' && f.protein!=null ? LBM.prot(f.protein) : surus==='eko' && currentMode==='auto' ? LBM.puanli(f.doyuruculuk) : t!=null ? saatStr(t)+' '+LBM.saat : '';
     const ust = gs ? `<img class="adfoto" src="/img/yemek/${gs}.webp" alt="${esc(f.ad)}" width="1200" height="900" loading="lazy" decoding="async">` : '';
     const bildirLink = saatsiz(f) || !votingOpen ? '' : hizliBildirHtml(f.id);
     const tarifLink = slug && TARIFLI.has(f.id) ? ` <a class="asayfa" href="/yemek/${slug}#tarif">Nasıl yapılır →</a>` : '';
     const sayfaLink = (slug ? `<br><a class="asayfa" href="/yemek/${slug}">Yemeğin sayfası →</a>` + tarifLink : '<br>') + bildirLink;
     return `<div class="arow${acikSatirlar.has(f.id)?' acik':''}" style="--i:${Math.min(i,12)}" data-exp="${f.id}">
-      ${kucukGorsel}<div class="info"><div class="name">${esc(f.ad)}${g?`<span class="gdot d${g.seviye}" title="Şeker şoku: ${g.ad}"></span>`:''}</div>${ayniKaloriSuresi(f)==null && !saatsiz(f)?`<div class="barwrap"><div class="bar" data-w="${pct}"></div></div>`:''}
-      </div>
-      <div class="kcal">${f.kcal} kcal</div>
-      <div class="acts">
-        <button class="favbtn ${fav?'on':''}" data-fav="${f.id}" title="Favorilere ekle/çıkar" aria-label="Favori">★</button>
-        <button class="menubtn ${inMenu?'on':''}" data-menu="${f.id}" title="Bugüne ekle" aria-label="Bugüne ekle">+</button>
-      </div>
-      ${tsureHtml(acikmaSuresi(f), 'porsiyon')}${saatsizRozet(f)}
-      <div class="detay">${typeof elSatir==='function'?elSatir(f):''}${ust}${saatsizDetay(f)}${t!=null?'<b>~'+saatStr(t)+' saat tok tutar</b> · '+TIER_INFO[lig].split(' · ')[1]:TIER_INFO[lig].split(' · ')[1].replace(/^./,c=>c.toLocaleUpperCase('tr'))}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+' · tokluk puanı '+f.doyuruculuk+'</span>'):''}${sayfaLink}</div>
+      <span class="fo">${kucukGorsel}</span><div class="info"><div class="name">${esc(f.ad)}</div>${saatsiz(f) ? '<div class="alt"><span>'+f.kcal+' kcal</span></div>'+saatsizRozet(f) : '<div class="alt"><span>'+f.kcal+' kcal</span>'+(ekDeger?' · <span>'+ekDeger+'</span>':'')+'</div>'}</div>
+      <button class="menubtn ${inMenu?'on':''}" data-menu="${f.id}" title="Bugüne ekle" aria-label="Bugüne ekle">+</button>
+      <div class="detay"><button type="button" class="favbtn ${fav?'on':''}" data-fav="${f.id}" title="Favorilere ekle/çıkar"><i aria-hidden="true">★</i>${LBM.fav}</button><br>${typeof elSatir==='function'?elSatir(f):''}${ust}${saatsizDetay(f)}${t!=null?'<b>~'+saatStr(t)+' saat tok tutar</b> · '+TIER_INFO[lig].split(' · ')[1]:TIER_INFO[lig].split(' · ')[1].replace(/^./,c=>c.toLocaleUpperCase('tr'))}<br><b>Hesap 1 porsiyon üzerinden (${f.kcal} kcal)</b>, 100 gram değil${/\(([^)]*)\)\s*$/.test(f.ad) ? ' · porsiyon: '+esc(f.ad.match(/\(([^)]*)\)\s*$/)[1]) : ' · tipik bir porsiyon'}.${nut}${metrHtml(f)}${takasHtml(f)}${f.protein!=null?('<br><span style="opacity:0.7">'+(f.kaynak?'besin değerleri kaynaklı: '+esc(f.kaynak)+' · doyuruculuk skoru hesaplamadır':'besin değerleri ve metrikler tahminidir')+' · tokluk puanı '+f.doyuruculuk+'</span>'):''}${sayfaLink}</div>
     </div>`;
 }
 
@@ -2145,7 +2207,7 @@ async function hizliBildir(id, i, btn){
 function renderFav(){
   const foods = favFoodsCache.slice().sort((a,b)=> b.doyuruculuk - a.doyuruculuk);
   if(!foods.length){
-    return '<div class="card bos">Henüz favorin yok. Bir satırın başındaki ★ işaretine dokun, favorilere eklenir.</div>';
+    return '<div class="card bos">Henüz favorin yok. Bir yemeğe dokun, açılan kartta ★ Favori tuşuna bas.</div>';
   }
   const max = Math.max(...foods.map(f=>f.doyuruculuk));
   const favs = myFavs();
@@ -3484,6 +3546,24 @@ function wireUp(){
       else { acikSatirlar.add(id); r.classList.add('acik'); detayiGoster(r); if(r.querySelector('.abildir')) bildirBilgiKontrol(); }
     };
   });
+  document.querySelectorAll('[data-lbgit]').forEach(b=>{
+    b.onclick = ()=>{ buzz(8); const l = document.querySelector('[data-lb="'+b.dataset.lbgit+'"]'); if(l) l.scrollIntoView({behavior: azHareket() ? 'auto' : 'smooth', block:'start'}); };
+  });
+  document.querySelectorAll('[data-lbac]').forEach(b=>{
+    b.onclick = ()=>{
+      buzz(8);
+      const t = b.dataset.lbac, l = b.closest('.lb'), ac = l.classList.contains('kis');
+      if(ac) acikLigler.add(ligAnahtar(t));
+      else {
+        acikLigler.delete(ligAnahtar(t));
+        l.querySelectorAll('.lb-sat:nth-child(n+4) .arow.acik').forEach(r=>{ acikSatirlar.delete(r.dataset.exp); r.classList.remove('acik'); });
+      }
+      l.classList.toggle('kis', !ac);
+      b.textContent = ac ? LBM.daralt : LBM.daha(l.querySelectorAll('.lb-sat').length - LIG_ILK);
+      b.setAttribute('aria-expanded', ac);
+      if(!ac) l.scrollIntoView({block:'start'});
+    };
+  });
   document.querySelectorAll('.favbtn').forEach(b=>{
     b.onclick = (e)=>{
       e.stopPropagation();
@@ -3646,8 +3726,13 @@ function surusUygula(){
   document.querySelectorAll('#surus .sm').forEach(b=>{ const on = b.dataset.surus===surus; b.classList.toggle('on', on); b.setAttribute('aria-checked', on?'true':'false'); });
   const alt = document.getElementById('surus-alt'); if(alt) alt.innerHTML = SURUS[surus].ik + '<span class="sa-y">' + SURUS[surus].niyet + ': ' + SURUS[surus].alt + '<small>' + SURUS[surus].nasil + '</small></span>';
   const mm = document.getElementById('mod-mini'); if(mm){ mm.innerHTML = SURUS[surus].ik; mm.title = SURUS[surus].ad + ' modu: değiştirmek için dokun'; }
-  const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', SURUS[surus].renk);
+  temaRengi();
   if(typeof mutfakBaslikCiz==='function' && typeof CUISINES!=='undefined') mutfakBaslikCiz();
+}
+// tarayıcı çubuğunun rengi sayfanın zeminiyle aynı olsun
+function temaRengi(){
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if(tc) tc.setAttribute('content', document.body.classList.contains('ligsayfa') ? '#14121C' : SURUS[surus].renk);
 }
 function surusSec(m){
   if(!SURUS[m] || m===surus) return;
@@ -3662,17 +3747,10 @@ function surusDeger(f){
   if(surus==='eko'){ const t = acikmaSuresi(f); return t==null ? -1 : t; }
   return f.doyuruculuk;
 }
-// Spor+ ve Eko'da liste moda göre sıralanır; ardışık aynı lig satırları tek blokta toplanır, harf sütunu korunur.
+// Spor+ ve Eko'da liste moda göre sıralanır; her satır kendi liginin renginde durur.
 function surusListeHtml(foods, max, favs, menuSet){
   const sirali = foods.slice().sort((a,b)=> surusDeger(b)-surusDeger(a) || b.doyuruculuk-a.doyuruculuk);
-  let h = '<div class="tier tliste surus-tek"><div class="tier-rows">';
-  sirali.forEach((f,i)=>{ const t = satietyToTier(f.doyuruculuk); h += `<div class="tier-${t} sw" data-l="${t}">` + arowHtml(f,i,max,favs,menuSet) + '</div>'; });
-  return h + '</div></div>';
-}
-function surusNotu(){
-  if(surus==='spor') return '<p class="note"><b>Kas yapıyorum</b> seçili: kalori başına en çok protein veren üstte. Soldaki renk: kalorisine göre tokluk.</p>';
-  if(surus==='eko') return '<p class="note"><b>Uzun tok kalayım</b> seçili: tek porsiyonla en uzun tok tutan üstte. Soldaki renk: kalorisine göre tokluk.</p>';
-  return '';
+  return '<div class="lb-tek">'+sirali.map((f,i)=>{ const t = saatsiz(f) ? 'X' : satietyToTier(f.doyuruculuk); return '<div class="lb-sat tier-'+t+'">'+ligSatirHtml(f,i,i+1,t,max,favs,menuSet)+'</div>'; }).join('')+'</div>';
 }
 // Ana sayfada niyet tuşu hem modu seçer hem listeyi açar; bölüm içindeyken yalnızca modu değiştirir.
 document.querySelectorAll('#surus .sm').forEach(b=> b.onclick = ()=>{
@@ -3682,7 +3760,7 @@ document.querySelectorAll('#surus .sm').forEach(b=> b.onclick = ()=>{
     modAc('auto');
   }
 });
-(function(){ const mm = document.getElementById('mod-mini'); if(mm) mm.onclick = ()=> surusSec(SURUS_SIRA[(SURUS_SIRA.indexOf(surus)+1)%3]); })();
+(function(){ const mm = document.getElementById('mod-mini'); if(mm) mm.onclick = ()=>{ surusSec(SURUS_SIRA[(SURUS_SIRA.indexOf(surus)+1)%3]); toast(SURUS[surus].niyet+': '+SURUS[surus].alt); }; })();
 surusUygula();
 
 // yapisik seride kaydirinca golge
@@ -4017,7 +4095,7 @@ function duelloNeden(k, l){
 }
 function duelloKart(f, secim, kazanId, sonuc){
   const slug = slugla(f.ad), t = acikmaSuresi(f), lig = satietyToTier(f.doyuruculuk);
-  const ligRenk = {S:'#1E7A4C', A:'#5A9135', B:'#C2961B', C:'#D06C28', D:'#BF3B38'}[lig];
+  const ligRenk = {S:'#C95000', A:'#8B2FD9', B:'#1C6FDB', C:'#8A5636', D:'#69707C'}[lig];
   const sinif = 'dl-kart' + (sonuc ? (f.id===kazanId ? ' kazan' : ' kaybet') : '') + (sonuc && f.id===secim ? ' secti' : '');
   return `<button type="button" class="${sinif}" data-dsec="${f.id}" data-tahmin="${EVM.tahminin}" ${sonuc?'disabled':''}>
     <img class="dl-img" src="/img/yemek/${slug}.webp" alt="" decoding="async" onerror="this.outerHTML='<div class=&quot;dl-img&quot;>?</div>'">

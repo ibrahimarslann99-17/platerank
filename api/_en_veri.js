@@ -19,10 +19,10 @@ const SLUG_EK = { temel: 'basic', us: 'american', it: 'italian', mx: 'mexican', 
   in: 'indian', th: 'thai', kr: 'korean', me: 'middle-eastern', tr: 'turkish', veg: 'vegetarian', hm: 'homemade' };
 
 const TIER = {
-  S: { kisa: 'Champion', uzun: 'a satiety champion that keeps you full for a long time on few calories' },
-  A: { kisa: 'Strong', uzun: 'strongly filling and a reliable choice' },
-  B: { kisa: 'Average', uzun: 'average: it does the job' },
-  C: { kisa: 'Weak', uzun: 'weakly filling: you get hungry again fast' },
+  S: { kisa: 'Legendary', uzun: 'a satiety champion that keeps you full for a long time on few calories' },
+  A: { kisa: 'Solid', uzun: 'strongly filling and a reliable choice' },
+  B: { kisa: 'Decent', uzun: 'average: it does the job' },
+  C: { kisa: 'Hungry again', uzun: 'weakly filling: you get hungry again fast' },
   D: { kisa: 'Empty calories', uzun: "empty calories: you eat it but you don't feel full" },
 };
 

@@ -135,7 +135,7 @@ function yemekSayfasi(y, d, t) {
     : `${y.ad} kaç kalori, tok tutar mı? · PlateRank`;
   const aciklama = saatli
     ? `${kok} yaklaşık ${S} saat tok tutar${y.halkDk != null ? ` (yiyenlere göre ${dkYaz(y.halkDk)})` : ''}. ${y.kcal} kcal, ${y.protein} g protein, ${y.lif} g lif; ${y.lig} ligi, ${d.toplam} yemek arasında ${y.sira}. sırada. Daha uzun tok tutan alternatifleri gör.`
-    : `${y.ad}: ${y.kcal} kcal, ${y.protein} g protein, ${y.lif} g lif. Doyuruculuk puanı ${y.doyuruculuk} (${y.lig} ligi, ${L.kisa.toLowerCase()}). ${d.toplam} yemek arasında ${y.sira}. sırada. Daha tok tutan alternatifleri gör.`;
+    : `${y.ad}: ${y.kcal} kcal, ${y.protein} g protein, ${y.lif} g lif. Doyuruculuk puanı ${y.doyuruculuk} (${y.lig} ligi, ${L.kisa.toLocaleLowerCase('tr')}). ${d.toplam} yemek arasında ${y.sira}. sırada. Daha tok tutan alternatifleri gör.`;
   const sc = saatCevabi(y, kok);
 
   const sb = sebepler(y);

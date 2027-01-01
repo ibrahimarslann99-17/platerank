@@ -475,7 +475,7 @@ function anaSayfa(e) {
 
 <p class="not">The score ranks foods against each other: protein, fiber and volume per serving push it up; calorie density and sugar pull it down. Hours are estimated from the score, protein and fiber. <a href="/en/method">Read the method</a>.</p>
 <script>
-(function(){var D=${arama},R={S:'#1E7A4C',A:'#5A9135',B:'#C2961B',C:'#D06C28',D:'#BF3B38'};
+(function(){var D=${arama},R=${JSON.stringify(LIG_RENK)};
 var i=document.getElementById('ara'),u=document.getElementById('sonuc');
 function n(s){return s.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/ı/g,'i');}
 var N=D.map(function(d){return n(d[0]);});
